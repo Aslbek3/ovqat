@@ -59,10 +59,16 @@ export type DishDTO = {
   cookTime: number;
   season: SeasonKey;
   meals: MealKey[];
+  /** ❤️ — MENING belgim */
   isFavorite: boolean;
+  /** 🚫 — MENING belgim */
   isHidden: boolean;
-  /** Retsept tekshirilganmi */
+  /** "Tekshirildi" — oila bo'yicha */
   isVerified: boolean;
+  /** Oilaning o'z taomi (aks holda umumiy katalogdan) */
+  isOwn: boolean;
+  /** Katalog taomining retsepti shu oila uchun o'zgartirilgan */
+  hasOverride: boolean;
   ingredients: IngredientDTO[];
 };
 
@@ -72,19 +78,19 @@ export type RecipeDTO = {
   servings: number;
   items: { id: number; name: string; amount: number | null; unit: string }[];
   steps: { id: number; text: string; minutes: number | null }[];
+  /** Hozirgi retsept oilaning o'zgartirgan nusxasi */
+  isOverride: boolean;
 };
 
-/** Random natijasidagi ovqat: qaysi masalliq yetishmasligi bilan */
-export type PickedDish = DishDTO & { missing: IngredientDTO[] };
-
-export type HistoryDTO = {
-  id: number;
-  dishId: number | null;
-  dishName: string;
-  category: CategoryKey | null;
-  cookedAt: string;
+/** Random natijasidagi ovqat */
+export type PickedDish = DishDTO & {
+  /** "Uyda nima bor?" bo'yicha yetishmaydigan masalliq */
+  missing: IngredientDTO[];
+  /** "⚠️ Sardor yemaydi" */
+  dislikedBy: string[];
+  /** Kim xohlagan */
+  wantedBy: string[];
 };
-
 /** Go'sht, tovuq, baliq yoki kolbasa bor */
 export function isMeaty(d: Pick<DishDTO, "ingredients">) {
   return d.ingredients.some((i) => MEAT_INGREDIENTS.includes(i.name));

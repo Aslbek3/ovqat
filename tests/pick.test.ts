@@ -7,6 +7,10 @@ import {
   choose,
   contrastFactor,
   dishWeight,
+  dislikeFactor,
+  favoriteFactor,
+  generateWeek,
+  isExcludedByDislikes,
   missingIngredients,
   recencyFactor,
   seasonFactor,
@@ -34,6 +38,8 @@ function dish(name: string, o: Partial<DishDTO> & { ings?: string[] } = {}): Dis
     isFavorite: o.isFavorite ?? false,
     isHidden: o.isHidden ?? false,
     isVerified: false,
+    isOwn: false,
+    hasOverride: false,
     ingredients: (o.ings ?? []).map((n) => ING[n]),
   };
 }
@@ -110,30 +116,30 @@ describe("og'irlik", () => {
   });
 
   test("sevimli ovqat ikki barobar ko'p chiqadi", () => {
-    const fav = dish("Manti", { isFavorite: true });
+    const fav = dish("Manti");
     const plain = dish("Chuchvara");
-    assert.equal(dishWeight(fav, ctx()) / dishWeight(plain, ctx()), WEIGHTS.favorite);
-    const freq = frequencies([fav, plain], ctx());
+    const c = ctx({ memberCount: 1, favCounts: new Map([[fav.id, 1]]) });
+    assert.equal(dishWeight(fav, c) / dishWeight(plain, c), WEIGHTS.favorite);
+    const freq = frequencies([fav, plain], c);
     assert.ok(Math.abs(freq("Manti") - 2 / 3) < 0.03, `Manti ulushi ${freq("Manti")}`);
   });
 
   test("taqsimot og'irliklarga mos keladi (uzoq qilinmagan + sevimli)", () => {
-    const a = dish("A", { isFavorite: true }); // hech qilinmagan
+    const a = dish("A"); // hech qilinmagan + sevimli
     const b = dish("B"); // 10 kun oldin
-    const c = ctx({ lastCooked: new Map([[b.id, daysAgo(10)]]) });
+    const c = ctx({ lastCooked: new Map([[b.id, daysAgo(10)]]), favCounts: new Map([[a.id, 1]]) });
     const wa = dishWeight(a, c);
     const wb = dishWeight(b, c);
     const freq = frequencies([a, b], c);
     assert.ok(Math.abs(freq("A") - wa / (wa + wb)) < 0.03);
   });
 
-  test("🚫 yashirilgan ovqat hech qachon chiqmaydi", () => {
-    const hidden = dish("Yoqmaydigan", { isHidden: true, isFavorite: true });
+  test("🚫 yagona a'zo yemasa — ovqat hech qachon chiqmaydi", () => {
+    const hidden = dish("Yoqmaydigan");
     const ok = dish("Oddiy");
-    const freq = frequencies([hidden, ok], ctx(), 500);
-    assert.equal(freq("Yoqmaydigan"), 0);
-    const res = choose([hidden], req(), ctx());
-    assert.equal(res.dish, null);
+    const c = ctx({ memberCount: 1, dislikers: new Map([[hidden.id, ["Sardor"]]]) });
+    assert.equal(frequencies([hidden, ok], c, 500)("Yoqmaydigan"), 0);
+    assert.equal(choose([hidden], req(), c).dish, null);
   });
 
   test("7 kun ichida qilingan chiqmaydi, ignoreRecent bilan chiqadi", () => {
@@ -235,5 +241,69 @@ describe("tez filtrlar", () => {
     if (res.dish === null) {
       assert.deepEqual(res.suggestions.map((s) => s.key).sort(), ["maxTime", "meat"]);
     }
+  });
+});
+
+// ---------- 4-bosqich: oila bo'yicha og'irliklar ----------
+describe("oila bo'yicha og'irliklar", () => {
+  const names = ["Dilnoza", "Sardor", "Aziza", "Bobur"];
+
+  test("❤️ — a'zolarning qancha qismi sevsa, shuncha oshadi", () => {
+    assert.equal(favoriteFactor(0, 4), 1);
+    assert.equal(favoriteFactor(1, 1), WEIGHTS.favorite);
+    assert.equal(favoriteFactor(2, 4), 1 + (WEIGHTS.favorite - 1) * 0.5);
+    assert.equal(favoriteFactor(4, 4), WEIGHTS.favorite);
+    assert.equal(favoriteFactor(9, 4), WEIGHTS.favorite, "100% dan oshmaydi");
+  });
+
+  test("🚫 — bitta a'zo yemasa ×0.3, yarmidan ko'pi yemasa umuman chiqmaydi", () => {
+    const d = dish("Jigar");
+    const one = ctx({ memberCount: 4, dislikers: new Map([[d.id, [names[1]]]]) });
+    assert.equal(dislikeFactor(d.id, one), WEIGHTS.dislike);
+    assert.equal(isExcludedByDislikes(d.id, one), false);
+    // aniq yarmi (2/4) — hali chiqishi mumkin; yarmidan ko'pi (3/4) — chiqmaydi
+    assert.equal(isExcludedByDislikes(d.id, ctx({ memberCount: 4, dislikers: new Map([[d.id, names.slice(0, 2)]]) })), false);
+    const three = ctx({ memberCount: 4, dislikers: new Map([[d.id, names.slice(0, 3)]]) });
+    assert.equal(isExcludedByDislikes(d.id, three), true);
+    assert.equal(choose([d], req(), three).dish, null);
+    assert.equal(dislikeFactor(d.id, ctx({ memberCount: 4 })), 1);
+  });
+
+  test("yemaydigan ovqat kamroq chiqadi: ulushi ×0.3 nisbatda", () => {
+    const a = dish("A");
+    const b = dish("B");
+    const c = ctx({ memberCount: 4, dislikers: new Map([[a.id, ["Sardor"]]]) });
+    const freq = frequencies([a, b], c);
+    const expected = WEIGHTS.dislike / (WEIGHTS.dislike + 1);
+    assert.ok(Math.abs(freq("A") - expected) < 0.03, `A ulushi ${freq("A")} ≈ ${expected}`);
+  });
+
+  test("kartada kim yemasligi va kim xohlashi ko'rsatiladi", () => {
+    const d = dish("Mastava");
+    const c = ctx({ memberCount: 4, dislikers: new Map([[d.id, ["Sardor"]]]), wished: new Map([[d.id, ["Dilnoza", "Aziza"]]]) });
+    const res = choose([d], req(), c);
+    assert.ok(res.dish);
+    assert.deepEqual(res.dish.dislikedBy, ["Sardor"]);
+    assert.deepEqual(res.dish.wantedBy, ["Dilnoza", "Aziza"]);
+  });
+
+  test("🙋 xohlangan ovqat ×2 og'irlik", () => {
+    const a = dish("A");
+    const b = dish("B");
+    const c = ctx({ wished: new Map([[a.id, ["Dilnoza"]]]) });
+    assert.equal(dishWeight(a, c) / dishWeight(b, c), WEIGHTS.wish);
+    assert.ok(Math.abs(frequencies([a, b], c)("A") - 2 / 3) < 0.03);
+  });
+
+  test("haftalik menyu: 7 kun, hafta ichida takrorlanmaydi, kunlar almashadi", () => {
+    const all = Array.from({ length: 20 }, (_, i) => dish(`Taom ${i}`, { category: i % 2 ? "suyuq" : "quyuq" }));
+    const days = ["d1", "d2", "d3", "d4", "d5", "d6", "d7"];
+    const week = generateWeek(all, req(), ctx(), days, rng(11));
+    assert.equal(week.length, 7);
+    assert.ok(week.every((w) => w.dish));
+    assert.equal(new Set(week.map((w) => w.dish!.id)).size, 7, "takrorlanmadi");
+    // Suyuq/quyuq tanlovga ta'sir qiladi (statistik emas — kamida bir marta almashgan bo'lishi kerak)
+    const cats = week.map((w) => w.dish!.category);
+    assert.ok(cats.some((c, i) => i > 0 && c !== cats[i - 1]));
   });
 });

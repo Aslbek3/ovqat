@@ -1,0 +1,145 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useState } from "react";
+import { MEALS, categoryOf } from "@/lib/constants";
+import { api } from "@/lib/client";
+import { addDays, dayKey, relativeDayLabel } from "@/lib/dates";
+import { confirmDialog, hapticImpact, hapticNotify } from "@/lib/telegram";
+import type { PlanDTO } from "@/lib/types";
+import { Skel } from "./Skeleton";
+
+/** Bugun va ertangi rejalar. Ko'rinib turganda har 8 soniyada yangilanadi (oddiy polling). */
+export function usePlans(days = 2, refreshKey = 0) {
+  const [plans, setPlans] = useState<PlanDTO[] | null>(null);
+  const [error, setError] = useState("");
+  const load = useCallback(async () => {
+    const t = dayKey(new Date());
+    try {
+      setPlans(await api<PlanDTO[]>(`/api/plans?from=${t}&to=${addDays(t, days - 1)}`));
+      setError("");
+    } catch (e) {
+      setError((e as Error).message);
+    }
+  }, [days]);
+  useEffect(() => {
+    load();
+    const iv = setInterval(() => document.visibilityState === "visible" && load(), 8000);
+    return () => clearInterval(iv);
+  }, [load, refreshKey]);
+  return { plans, setPlans, reload: load, error };
+}
+
+const mealInfo = (k: string) => MEALS.find((m) => m.key === k);
+
+export default function PlanCards({
+  plans,
+  canManage,
+  reload,
+  onError,
+}: {
+  plans: PlanDTO[] | null;
+  canManage: boolean;
+  reload: () => void;
+  onError: (m: string) => void;
+}) {
+  if (!plans)
+    return (
+      <div className="plan-list" aria-busy="true">
+        <Skel h={120} r={20} />
+      </div>
+    );
+  if (plans.length === 0)
+    return (
+      <div className="plan-empty">
+        <span aria-hidden>🗓️</span>
+        <p>{canManage ? "Bugun hali reja yo'q. Pastdan ovqat tanlang." : "Bugun hali reja belgilanmagan. Oshpaz belgilaganda shu yerda ko'rinadi."}</p>
+      </div>
+    );
+
+  const run = async (fn: () => Promise<unknown>) => {
+    try {
+      await fn();
+      reload();
+    } catch (e) {
+      onError((e as Error).message);
+      hapticNotify("error");
+    }
+  };
+  const vote = (p: PlanDTO, value: 1 | -1) => {
+    hapticImpact("light");
+    return run(() => api(`/api/plans/${p.id}/vote`, { method: "POST", body: { value } }));
+  };
+
+  // Kun bo'yicha guruhlaymiz
+  const byDay = new Map<string, PlanDTO[]>();
+  for (const p of plans) byDay.set(p.date, [...(byDay.get(p.date) ?? []), p]);
+
+  return (
+    <div className="plan-list">
+      {[...byDay.entries()].map(([date, list]) => (
+        <section key={date} className="group">
+          <h2 className="group-title">{relativeDayLabel(date)}</h2>
+          {list.map((p) => {
+            const meal = mealInfo(p.meal);
+            const cat = p.category ? categoryOf(p.category) : null;
+            return (
+              <article key={p.id} className={`plan-card${p.status === "tayyor" ? " done" : ""}`}>
+                <div className="plan-top">
+                  <span className="pill">
+                    {meal?.emoji} {meal?.label}
+                  </span>
+                  {p.status === "tayyor" && <span className="badge badge-ok">✅ Tayyor</span>}
+                  {canManage && p.status !== "tayyor" && (
+                    <button
+                      className="icon-btn danger plan-x"
+                      aria-label={`${p.dishName} rejasini o'chirish`}
+                      onClick={async () => {
+                        if (await confirmDialog(`«${p.dishName}» rejadan olib tashlansinmi?`)) run(() => api(`/api/plans/${p.id}`, { method: "DELETE" }));
+                      }}
+                    >
+                      ✕
+                    </button>
+                  )}
+                </div>
+                <h3 className="plan-name">
+                  {p.dishId ? <Link href={`/retsept/${p.dishId}`}>{p.dishName}</Link> : p.dishName} <span aria-hidden>{cat?.emoji}</span>
+                </h3>
+                <p className="muted small">
+                  {p.cookName ? `👩‍🍳 ${p.cookName} pishiryapti` : "👩‍🍳 Pishiruvchi belgilanmagan"} · 👥 {p.people} kishi
+                  {p.cookTime ? ` · ⏱ ${p.cookTime} daq` : ""}
+                </p>
+
+                <div className="vote-row">
+                  <button className={`vote-btn${p.myVote === 1 ? " on" : ""}`} aria-pressed={p.myVote === 1} onClick={() => vote(p, 1)}>
+                    👍 {p.up.length}
+                  </button>
+                  <button className={`vote-btn${p.myVote === -1 ? " on down" : ""}`} aria-pressed={p.myVote === -1} onClick={() => vote(p, -1)}>
+                    👎 {p.down.length}
+                  </button>
+                </div>
+                {(p.up.length > 0 || p.down.length > 0) && (
+                  <p className="voters small muted">
+                    {p.up.length > 0 && <span>👍 {p.up.map((v) => v.name).join(", ")}</span>}
+                    {p.down.length > 0 && <span>👎 {p.down.map((v) => v.name).join(", ")}</span>}
+                  </p>
+                )}
+
+                {canManage && p.status !== "tayyor" && (
+                  <button
+                    className="btn btn-primary ready-btn"
+                    onClick={() => {
+                      hapticImpact("medium");
+                      run(() => api(`/api/plans/${p.id}/ready`, { method: "POST" }));
+                    }}
+                  >
+                    Ovqat tayyor 🍽
+                  </button>
+                )}
+              </article>
+            );
+          })}
+        </section>
+      ))}
+    </div>
+  );
+}

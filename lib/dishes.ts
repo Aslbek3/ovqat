@@ -1,5 +1,5 @@
+// Taom ma'lumotini tekshirish va DTO'ga aylantirish
 import type { Dish, Ingredient } from "@prisma/client";
-import { prisma } from "./db";
 import {
   CATEGORIES,
   MEALS,
@@ -12,7 +12,16 @@ import {
 
 type DishWithIngs = Dish & { ingredients: Ingredient[] };
 
-export function toDTO(d: DishWithIngs): DishDTO {
+export type DishView = {
+  /** So'rov yuborayotgan oila (null = katalog ko'rinishi) */
+  viewerGroupId: number | null;
+  isFavorite?: boolean;
+  isHidden?: boolean;
+  isVerified?: boolean;
+  hasOverride?: boolean;
+};
+
+export function toDTO(d: DishWithIngs, v: DishView): DishDTO {
   const meals: MealKey[] = [];
   if (d.forBreakfast) meals.push("nonushta");
   if (d.forLunch) meals.push("tushlik");
@@ -24,24 +33,28 @@ export function toDTO(d: DishWithIngs): DishDTO {
     cookTime: d.cookTime,
     season: d.season as SeasonKey,
     meals,
-    isFavorite: d.isFavorite,
-    isHidden: d.isHidden,
-    isVerified: d.isVerified,
+    isFavorite: v.isFavorite ?? false,
+    isHidden: v.isHidden ?? false,
+    isVerified: v.isVerified ?? false,
+    isOwn: d.groupId !== null && d.groupId === v.viewerGroupId,
+    hasOverride: v.hasOverride ?? false,
     ingredients: [...d.ingredients]
       .sort((a, b) => a.sort - b.sort)
       .map((i) => ({ id: i.id, name: i.name, emoji: i.emoji })),
   };
 }
 
-export async function getAllDishes(): Promise<DishDTO[]> {
-  const rows = await prisma.dish.findMany({ include: { ingredients: true }, orderBy: { name: "asc" } });
-  return rows.map(toDTO);
-}
+export type DishInput = {
+  name: string;
+  category: string;
+  cookTime: number;
+  season: string;
+  meals: string[];
+  ingredientIds: number[];
+};
 
 /** Forma ma'lumotini tekshiradi. Xato bo'lsa — o'zbekcha matn qaytaradi. */
-export function parseDishInput(body: unknown):
-  | { ok: true; data: { name: string; category: string; cookTime: number; season: string; meals: string[]; ingredientIds: number[] } }
-  | { ok: false; error: string } {
+export function parseDishInput(body: unknown): { ok: true; data: DishInput } | { ok: false; error: string } {
   if (!body || typeof body !== "object") return { ok: false, error: "Noto'g'ri so'rov" };
   const b = body as Record<string, unknown>;
 
@@ -66,18 +79,6 @@ export function parseDishInput(body: unknown):
     : [];
 
   return { ok: true, data: { name, category, cookTime, season, meals, ingredientIds } };
-}
-
-type Flags = { isFavorite?: boolean; isHidden?: boolean; isVerified?: boolean };
-
-/** ❤️ / 🚫 / ✅ belgilari (PATCH va forma uchun). Berilmagan maydon o'zgarmaydi. */
-export function parseFlags(body: unknown): Flags {
-  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
-  const out: Flags = {};
-  if (typeof b.isFavorite === "boolean") out.isFavorite = b.isFavorite;
-  if (typeof b.isHidden === "boolean") out.isHidden = b.isHidden;
-  if (typeof b.isVerified === "boolean") out.isVerified = b.isVerified;
-  return out;
 }
 
 export function mealFlags(meals: string[]) {

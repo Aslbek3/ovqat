@@ -101,10 +101,10 @@ export default function ResultCard({
         Boshqasi
       </span>
       <span ref={rightHint} className="swipe-hint right" aria-hidden>
-        <b>✅</b>
-        Shuni
+        <b>📅</b>
+        Rejaga
         <br />
-        qilaman
+        qo'shish
       </span>
       <article
         ref={card}
@@ -147,6 +147,9 @@ export default function ResultCard({
           <p className="missing">⚠️ Yetishmaydi: {dish.missing.map((i) => `${i.emoji} ${i.name}`).join(", ")}</p>
         )}
 
+        {dish.dislikedBy.length > 0 && <p className="warn-line">⚠️ {dish.dislikedBy.join(", ")} yemaydi</p>}
+        {dish.wantedBy.length > 0 && <p className="want-line">🙋 {dish.wantedBy.join(", ")} xohlagan</p>}
+
         {dish.ingredients.length > 0 && (
           <>
             <button className="ings-toggle" aria-expanded={showIngs} onClick={() => setShowIngs((v) => !v)}>
@@ -168,7 +171,7 @@ export default function ResultCard({
           📖 Retsept
         </Link>
 
-        <p className="muted small swipe-tip">← Boshqasi · surib tanlang · Shuni qilaman →</p>
+        <p className="muted small swipe-tip">← Boshqasi · surib tanlang · Rejaga qo'shish →</p>
         <p className="muted small">Mos variantlar: {poolSize} ta</p>
       </article>
     </div>

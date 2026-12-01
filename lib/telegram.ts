@@ -18,6 +18,20 @@ export type TgWebApp = {
   setBackgroundColor?(color: string): void;
   showConfirm?(message: string, cb: (ok: boolean) => void): void;
   openLink?(url: string, options?: { try_instant_view?: boolean }): void;
+  openTelegramLink?(url: string): void;
+  requestWriteAccess?(cb: (granted: boolean) => void): void;
+  initDataUnsafe?: { start_param?: string };
+  MainButton?: {
+    setText(text: string): void;
+    show(): void;
+    hide(): void;
+    enable(): void;
+    disable(): void;
+    showProgress(leaveActive?: boolean): void;
+    hideProgress(): void;
+    onClick(cb: () => void): void;
+    offClick(cb: () => void): void;
+  };
   HapticFeedback?: {
     impactOccurred(style: HapticStyle): void;
     notificationOccurred(type: NotifType): void;
@@ -98,3 +112,65 @@ export function bindTgBackButton(active: boolean, onBack: () => void) {
     tg.BackButton!.hide();
   };
 }
+
+/** Mini App start_param (taklif kodi): t.me/<bot>/<app>?startapp=<kod> */
+export function getStartParam(): string | null {
+  return getTg()?.initDataUnsafe?.start_param ?? null;
+}
+
+/** Xabar yuborishga ruxsat so'rash. Rad etilsa ham ilova ishlayveradi. */
+export function askWriteAccess(): Promise<boolean | null> {
+  const tg = getTg();
+  if (!tg?.requestWriteAccess || !tg.isVersionAtLeast("6.9")) return Promise.resolve(null);
+  return new Promise((resolve) => {
+    const timer = setTimeout(() => resolve(null), 30000);
+    try {
+      tg.requestWriteAccess!((granted) => {
+        clearTimeout(timer);
+        resolve(granted);
+      });
+    } catch {
+      clearTimeout(timer);
+      resolve(null);
+    }
+  });
+}
+
+/** Telegram'ning ulashish oynasi (taklif havolasini yuborish) */
+export function shareLink(url: string, text: string) {
+  const share = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+  const tg = getTg();
+  if (tg?.openTelegramLink) tg.openTelegramLink(share);
+  else window.open(share, "_blank", "noopener,noreferrer");
+}
+
+/**
+ * Telegram MainButton. Telegram ichida bo'lsa — pastdagi asosiy tugma ko'rsatiladi va `true` qaytadi
+ * (komponent o'z tugmasini yashiradi); aks holda `false` — oddiy tugma ishlatiladi.
+ * useEffect ichida chaqiriladi.
+ */
+export function bindMainButton(opts: { text: string; onClick: () => void; visible: boolean; disabled?: boolean; loading?: boolean }) {
+  const tg = getTg();
+  const mb = tg?.MainButton;
+  if (!tg || !mb || !tg.isVersionAtLeast("6.1") || !opts.visible) {
+    mb?.hide();
+    return () => {};
+  }
+  mb.setText(opts.text);
+  if (opts.disabled) mb.disable();
+  else mb.enable();
+  if (opts.loading) mb.showProgress(true);
+  else mb.hideProgress();
+  mb.onClick(opts.onClick);
+  mb.show();
+  return () => {
+    mb.offClick(opts.onClick);
+    mb.hideProgress();
+    mb.hide();
+  };
+}
+
+export const hasMainButton = () => {
+  const tg = getTg();
+  return !!tg?.MainButton && tg.isVersionAtLeast("6.1");
+};

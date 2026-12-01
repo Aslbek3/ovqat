@@ -1,11 +1,13 @@
 // Ovqat tanla — ma'lumotlar bazasi sxemasi (SQLite, Prisma 6)
 //
-// Kelajak rejasi (2-bosqich, oila funksiyasi):
-//   Family  — oila (Telegram guruh yoki taklif kodi orqali)
-//   Member  — oila a'zosi (telegramId, familyId)
-//   Vote    — a'zolarning taklif qilingan ovqatga ovozi
-// Hozircha ular QURILMAGAN. History jadvalida familyId / memberId
-// ustunlari bo'sh (null) holda turibdi — keyin relation qo'shiladi.
+// 4-bosqich: guruhlar (hozir faqat type = "oila"), a'zolar va rollar.
+//  - Dish.groupId = null  → umumiy katalog (faqat SUPERADMIN tahrirlaydi)
+//  - Dish.groupId = <id>  → oilaning o'z taomi
+//  - Katalog taomining retsepti oila tomonidan o'zgartirilsa, shu oila uchun alohida
+//    retsept qatorlari yoziladi (RecipeIngredient/RecipeStep.groupId) — asosiy taom o'zgarmaydi.
+//    "Asl retseptga qaytarish" = shu qatorlarni o'chirish.
+//  - Dish.legacy* ustunlari — 4-bosqichgacha bo'lgan yagona foydalanuvchining ❤️/🚫/✅ belgilari.
+//    SUPERADMIN birinchi oilani yaratganda MemberDishPref / GroupDishState ga ko'chiriladi.
 
 generator client {
   provider = "prisma-client-js"
@@ -16,62 +18,88 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+model Group {
+  id         Int                @id @default(autoincrement())
+  name       String
+  /// Hozir faqat "oila". Keyinchalik boshqa guruh turlari.
+  type       String             @default("oila")
+  /// 6 belgili taklif kodi (0/O va 1/I yo'q)
+  code       String             @unique
+  createdAt  DateTime           @default(now())
+  members    Member[]
+  dishes     Dish[]
+  plans      Plan[]
+  history    History[]
+  wishes     Wish[]
+  shopping   ShoppingItem[]
+  dishStates GroupDishState[]
+  recipeItems RecipeIngredient[]
+  recipeSteps RecipeStep[]
+}
+
+model Member {
+  id          Int              @id @default(autoincrement())
+  groupId     Int
+  group       Group            @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Telegram ID (matn sifatida — 32 bitdan katta bo'lishi mumkin)
+  telegramId  String
+  name        String
+  isOwner     Boolean          @default(false)
+  /// oshpaz | azo
+  role        String           @default("azo")
+  /// Bot xabarlari: all | today | off
+  notify      String           @default("all")
+  /// requestWriteAccess natijasi: null = so'ralmagan
+  writeAccess Boolean?
+  createdAt   DateTime         @default(now())
+  prefs       MemberDishPref[]
+  votes       PlanVote[]
+  wishes      Wish[]
+  plansSet    Plan[]           @relation("PlanSetBy")
+  plansCook   Plan[]           @relation("PlanCook")
+  history     History[]
+  bought      ShoppingItem[]
+
+  @@unique([groupId, telegramId])
+  @@index([telegramId])
+}
+
 model Dish {
-  id           Int          @id @default(autoincrement())
-  name         String       @unique
+  id           Int                @id @default(autoincrement())
+  name         String
+  /// null = umumiy katalog
+  groupId      Int?
+  group        Group?             @relation(fields: [groupId], references: [id], onDelete: Cascade)
   /// suyuq | quyuq | xamirli | salat
   category     String
   /// Taxminiy tayyorlash vaqti, daqiqada
   cookTime     Int
   /// hamma | qish | yoz
-  season       String       @default("hamma")
-  forBreakfast Boolean      @default(false)
-  forLunch     Boolean      @default(false)
-  forDinner    Boolean      @default(false)
-  /// ❤️ Sevimli — random'da ko'proq chiqadi
-  isFavorite   Boolean      @default(false)
-  /// 🚫 Yoqmaydi — random'da umuman chiqmaydi
-  isHidden     Boolean      @default(false)
+  season       String             @default("hamma")
+  forBreakfast Boolean            @default(false)
+  forLunch     Boolean            @default(false)
+  forDinner    Boolean            @default(false)
+  /// 4-bosqichgacha bo'lgan belgilar (ustun nomlari o'zgarmagan — ma'lumot saqlanadi)
+  legacyFavorite Boolean          @default(false) @map("isFavorite")
+  legacyHidden   Boolean          @default(false) @map("isHidden")
+  legacyVerified Boolean          @default(false) @map("isVerified")
   /// Retsept necha kishilik (miqdorlar shunga nisbatan yozilgan)
-  servings     Int          @default(4)
-  /// Retsept foydalanuvchi tomonidan tekshirilganmi
-  isVerified   Boolean      @default(false)
+  servings     Int                @default(4)
   /// Filtrlar uchun umumiy masalliq teglari ("Uyda nima bor?")
   ingredients  Ingredient[]
   /// Retsept: aniq masalliqlar va qadamlar
   recipeItems  RecipeIngredient[]
   steps        RecipeStep[]
   history      History[]
-  createdAt    DateTime     @default(now())
-  updatedAt    DateTime     @updatedAt
-}
+  plans        Plan[]
+  prefs        MemberDishPref[]
+  wishes       Wish[]
+  states       GroupDishState[]
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
 
-/// Retsept masalliqi: nomi + miqdori + birligi (dish.servings kishilik asosda)
-model RecipeIngredient {
-  id       Int    @id @default(autoincrement())
-  dishId   Int
-  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
-  position Int
-  name     String
-  /// null = ta'bga ko'ra (miqdorsiz)
-  amount   Float?
-  /// g | ml | dona | tish | bog' | osh qoshiq | choy qoshiq | stakan | chimdim | ta'bga ko'ra
-  unit     String
-
-  @@index([dishId, position])
-}
-
-/// Retsept qadami
-model RecipeStep {
-  id       Int    @id @default(autoincrement())
-  dishId   Int
-  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
-  position Int
-  text     String
-  /// Ixtiyoriy: taymer uchun daqiqa
-  minutes  Int?
-
-  @@index([dishId, position])
+  /// Katalogda (groupId = null) nom noyobligi kodda tekshiriladi (SQLite'da NULL'lar farqli)
+  @@unique([groupId, name])
 }
 
 model Ingredient {
@@ -83,6 +111,141 @@ model Ingredient {
   dishes Dish[]
 }
 
+/// Retsept masalliqi: nomi + miqdori + birligi (dish.servings kishilik asosda).
+/// groupId = null — asosiy retsept; groupId = X — shu oilaning o'zgartirgan nusxasi.
+model RecipeIngredient {
+  id       Int    @id @default(autoincrement())
+  dishId   Int
+  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  groupId  Int?
+  group    Group? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  position Int
+  name     String
+  /// null = ta'bga ko'ra (miqdorsiz)
+  amount   Float?
+  unit     String
+
+  @@index([dishId, groupId, position])
+}
+
+model RecipeStep {
+  id       Int    @id @default(autoincrement())
+  dishId   Int
+  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  groupId  Int?
+  group    Group? @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  position Int
+  text     String
+  /// Ixtiyoriy: taymer uchun daqiqa
+  minutes  Int?
+
+  @@index([dishId, groupId, position])
+}
+
+/// Har a'zoning shaxsiy belgilari: ❤️ sevimli, 🚫 yemaydi
+model MemberDishPref {
+  id         Int     @id @default(autoincrement())
+  memberId   Int
+  member     Member  @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  dishId     Int
+  dish       Dish    @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  isFavorite Boolean @default(false)
+  isHidden   Boolean @default(false)
+
+  @@unique([memberId, dishId])
+}
+
+/// Oila bo'yicha taom holati: "Tekshirildi" belgisi, retsept porsiyasi (override bo'lsa)
+model GroupDishState {
+  id         Int     @id @default(autoincrement())
+  groupId    Int
+  group      Group   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  dishId     Int
+  dish       Dish    @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  isVerified Boolean @default(false)
+  servings   Int?
+
+  @@unique([groupId, dishId])
+}
+
+/// Reja: qaysi kuni, qaysi mahalda, nima pishadi
+model Plan {
+  id        Int            @id @default(autoincrement())
+  groupId   Int
+  group     Group          @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// YYYY-MM-DD (Toshkent vaqti)
+  date      String
+  /// nonushta | tushlik | kechki
+  meal      String
+  dishId    Int?
+  dish      Dish?          @relation(fields: [dishId], references: [id], onDelete: SetNull)
+  dishName  String
+  setById   Int?
+  setBy     Member?        @relation("PlanSetBy", fields: [setById], references: [id], onDelete: SetNull)
+  cookId    Int?
+  cook      Member?        @relation("PlanCook", fields: [cookId], references: [id], onDelete: SetNull)
+  /// Bozorlik uchun kishi soni
+  people    Int            @default(4)
+  /// rejada | tayyor
+  status    String         @default("rejada")
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  votes     PlanVote[]
+  shopping  ShoppingItem[]
+
+  @@unique([groupId, date, meal])
+  @@index([groupId, date])
+}
+
+model PlanVote {
+  id       Int    @id @default(autoincrement())
+  planId   Int
+  plan     Plan   @relation(fields: [planId], references: [id], onDelete: Cascade)
+  memberId Int
+  member   Member @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  /// 1 = 👍, -1 = 👎
+  value    Int
+
+  @@unique([planId, memberId])
+}
+
+/// "Men buni xohlayman"
+model Wish {
+  id        Int       @id @default(autoincrement())
+  groupId   Int
+  group     Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  dishId    Int
+  dish      Dish      @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  memberId  Int
+  member    Member    @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  createdAt DateTime  @default(now())
+  /// Ovqat qilinganda to'ldiriladi
+  doneAt    DateTime?
+
+  @@unique([groupId, dishId, memberId])
+}
+
+/// Bozorlik ro'yxati (oila uchun umumiy). Bir xil masalliqlar ko'rsatishda birlashtiriladi.
+model ShoppingItem {
+  id         Int       @id @default(autoincrement())
+  groupId    Int
+  group      Group     @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Qaysi rejadan kelgan (qo'lda qo'shilgan bo'lsa null)
+  planId     Int?
+  plan       Plan?     @relation(fields: [planId], references: [id], onDelete: SetNull)
+  name       String
+  amount     Float?
+  unit       String
+  bought     Boolean   @default(false)
+  boughtById Int?
+  boughtBy   Member?   @relation(fields: [boughtById], references: [id], onDelete: SetNull)
+  boughtAt   DateTime?
+  createdAt  DateTime  @default(now())
+
+  @@index([groupId, bought])
+}
+
+/// Haqiqatan qilingan ovqatlar ("Ovqat tayyor" bosilganda yoziladi)
 model History {
   id       Int      @id @default(autoincrement())
   /// Ovqat o'chirilsa ham tarix yozuvi qoladi (dishName orqali)
@@ -90,11 +253,12 @@ model History {
   dish     Dish?    @relation(fields: [dishId], references: [id], onDelete: SetNull)
   dishName String
   cookedAt DateTime @default(now())
-
-  // --- 2-bosqich uchun joy (hozircha doim null) ---
-  familyId Int?
+  groupId  Int?
+  group    Group?   @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  /// Kim pishirgan
   memberId Int?
+  member   Member?  @relation(fields: [memberId], references: [id], onDelete: SetNull)
 
   @@index([cookedAt])
-  @@index([familyId, cookedAt])
+  @@index([groupId, cookedAt])
 }

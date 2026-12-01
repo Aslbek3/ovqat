@@ -1,58 +1,27 @@
-import { prisma } from "@/lib/db";
-import { isNotFound, isUniqueViolation, mealFlags, parseDishInput, parseFlags, toDTO } from "@/lib/dishes";
+import { body, idParam, ok, withActor } from "@/lib/api";
+import { HttpError } from "@/lib/auth";
+import { deleteDish, setPref, setVerified, updateDish, type Scope } from "@/lib/services/dishes";
+import { getRecipe } from "@/lib/services/recipes";
 
-export async function PUT(request: Request, ctx: RouteContext<"/api/dishes/[id]">) {
-  const id = Number((await ctx.params).id);
-  const body = await request.json().catch(() => null);
-  const parsed = parseDishInput(body);
-  if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
-  const { name, category, cookTime, season, meals, ingredientIds } = parsed.data;
-  try {
-    const dish = await prisma.dish.update({
-      where: { id },
-      data: {
-        name,
-        category,
-        cookTime,
-        season,
-        ...mealFlags(meals),
-        ...parseFlags(body),
-        ingredients: { set: ingredientIds.map((id) => ({ id })) },
-      },
-      include: { ingredients: true },
-    });
-    // Tarixdagi nom ham yangilansin
-    await prisma.history.updateMany({ where: { dishId: id }, data: { dishName: name } });
-    return Response.json(toDTO(dish));
-  } catch (e) {
-    if (isUniqueViolation(e)) return Response.json({ error: "Bu nomli ovqat allaqachon bor" }, { status: 409 });
-    if (isNotFound(e)) return Response.json({ error: "Ovqat topilmadi" }, { status: 404 });
-    throw e;
-  }
-}
+const scopeOf = (request: Request): Scope => (new URL(request.url).searchParams.get("scope") === "catalog" ? "catalog" : "group");
 
-/** Faqat ❤️ sevimli / 🚫 yoqmaydi belgilarini o'zgartirish */
-export async function PATCH(request: Request, ctx: RouteContext<"/api/dishes/[id]">) {
-  const id = Number((await ctx.params).id);
-  const flags = parseFlags(await request.json().catch(() => null));
-  if (Object.keys(flags).length === 0) return Response.json({ error: "O'zgartirish yo'q" }, { status: 400 });
-  try {
-    const dish = await prisma.dish.update({ where: { id }, data: flags, include: { ingredients: true } });
-    return Response.json(toDTO(dish));
-  } catch (e) {
-    if (isNotFound(e)) return Response.json({ error: "Ovqat topilmadi" }, { status: 404 });
-    throw e;
-  }
-}
+export const PUT = withActor(async (request, actor, ctx) => ok(await updateDish(actor, await idParam(ctx), await body(request), scopeOf(request))));
 
-export async function DELETE(_request: Request, ctx: RouteContext<"/api/dishes/[id]">) {
-  const id = Number((await ctx.params).id);
-  try {
-    // Tarix yozuvlari qoladi (dishId = null, dishName saqlanadi)
-    await prisma.dish.delete({ where: { id } });
-    return Response.json({ ok: true });
-  } catch (e) {
-    if (isNotFound(e)) return Response.json({ error: "Ovqat topilmadi" }, { status: 404 });
-    throw e;
-  }
-}
+/** { isFavorite?, isHidden? } — o'zimning belgilarim; { isVerified } — oshpaz, oila bo'yicha */
+export const PATCH = withActor(async (request, actor, ctx) => {
+  const id = await idParam(ctx);
+  const b = await body<{ isFavorite?: unknown; isHidden?: unknown; isVerified?: unknown }>(request);
+  const flags: { isFavorite?: boolean; isHidden?: boolean } = {};
+  if (typeof b.isFavorite === "boolean") flags.isFavorite = b.isFavorite;
+  if (typeof b.isHidden === "boolean") flags.isHidden = b.isHidden;
+  const hasFlags = Object.keys(flags).length > 0;
+  if (typeof b.isVerified !== "boolean" && !hasFlags) throw new HttpError(400, "O'zgartirish yo'q");
+  if (typeof b.isVerified === "boolean") await setVerified(actor, id, b.isVerified);
+  if (hasFlags) await setPref(actor, id, flags);
+  return ok((await getRecipe(actor, id)).dish);
+});
+
+export const DELETE = withActor(async (request, actor, ctx) => {
+  await deleteDish(actor, await idParam(ctx), scopeOf(request));
+  return ok();
+});

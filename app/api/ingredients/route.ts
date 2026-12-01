@@ -1,8 +1,7 @@
-import { connection } from "next/server";
+import { ok, withActor } from "@/lib/api";
 import { prisma } from "@/lib/db";
 
-export async function GET() {
-  await connection();
+export const GET = withActor(async () => {
   const rows = await prisma.ingredient.findMany({ orderBy: { sort: "asc" } });
-  return Response.json(rows.map(({ id, name, emoji }) => ({ id, name, emoji })));
-}
+  return ok(rows.map(({ id, name, emoji }) => ({ id, name, emoji })));
+});

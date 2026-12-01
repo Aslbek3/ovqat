@@ -1,10 +1,24 @@
 "use client";
+import { getTg } from "./telegram";
+
+/** Har so'rovga: Telegram initData (server HMAC bilan tekshiradi). Faqat `next dev` da soxta foydalanuvchi. */
+export function authHeaders(): Record<string, string> {
+  const tg = getTg();
+  if (tg?.initData) return { "X-Telegram-Init-Data": tg.initData };
+  if (process.env.NODE_ENV === "development") {
+    try {
+      const u = JSON.parse(localStorage.getItem("dev-user") ?? "null") as { id: number; name: string } | null;
+      return { "X-Dev-User": `${u?.id ?? 1001}|${u?.name ?? "Dev Foydalanuvchi"}` };
+    } catch {}
+  }
+  return {};
+}
 
 /** JSON so'rov; xato bo'lsa serverning o'zbekcha xabari bilan Error tashlaydi */
 export async function api<T>(url: string, init?: { method?: string; body?: unknown }): Promise<T> {
   const res = await fetch(url, {
     method: init?.method ?? "GET",
-    headers: init?.body !== undefined ? { "Content-Type": "application/json" } : undefined,
+    headers: { ...authHeaders(), ...(init?.body !== undefined ? { "Content-Type": "application/json" } : {}) },
     body: init?.body !== undefined ? JSON.stringify(init.body) : undefined,
     cache: "no-store",
   });

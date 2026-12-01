@@ -1,13 +1,16 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { NO_REPEAT_DAYS, categoryOf, type HistoryDTO } from "@/lib/constants";
+import { NO_REPEAT_DAYS, categoryOf } from "@/lib/constants";
+import type { HistoryDTO } from "@/lib/types";
+import { useApp } from "./AppProvider";
 import { api } from "@/lib/client";
 import { dayKey, dayLabel, timeLabel } from "@/lib/dates";
 import { confirmDialog, hapticNotify } from "@/lib/telegram";
 import { ListSkeleton, Skel } from "./Skeleton";
 
 export default function HistoryList() {
+  const { isCook } = useApp();
   const [items, setItems] = useState<HistoryDTO[] | null>(null);
   const [error, setError] = useState("");
   const [now, setNow] = useState<Date | null>(null);
@@ -94,12 +97,15 @@ export default function HistoryList() {
                     <span className="muted small">
                       {timeLabel(new Date(h.cookedAt))}
                       {locked && ` · 🔒 ${NO_REPEAT_DAYS} kun chiqmaydi`}
+                      {h.cookName && ` · 👩‍🍳 ${h.cookName}`}
                       {h.dishId === null && " · ovqat o'chirilgan"}
                     </span>
                   </div>
-                  <button className="icon-btn danger" aria-label={`${h.dishName} — o'chirish`} onClick={() => remove(h)}>
-                    🗑️
-                  </button>
+                  {isCook && (
+                    <button className="icon-btn danger" aria-label={`${h.dishName} — o'chirish`} onClick={() => remove(h)}>
+                      🗑️
+                    </button>
+                  )}
                 </li>
               );
             })}

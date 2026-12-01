@@ -1302,6 +1302,56 @@ select.input {
   appearance: auto;
 }
 
+/* ============ 4-bosqich: oila, reja, bozorlik, statistika ============ */
+.plan-list { display: flex; flex-direction: column; gap: 14px; }
+.plan-card { background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 20px; padding: 14px 16px 16px; display: flex; flex-direction: column; gap: 8px; animation: pop 0.25s ease-out; }
+.plan-card.done { opacity: 0.8; }
+.plan-top { display: flex; align-items: center; gap: 8px; }
+.plan-x { margin-left: auto; width: 36px; height: 36px; }
+.plan-name { font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.plan-empty { display: flex; align-items: center; gap: 12px; background: var(--c-surface); border: 1px dashed var(--c-border); border-radius: 18px; padding: 16px; color: var(--c-hint); }
+.plan-empty span { font-size: 28px; }
+.vote-row { display: flex; gap: 8px; margin-top: 4px; }
+.vote-btn { flex: 1; min-height: 46px; border-radius: 14px; background: var(--c-chip); font-weight: 700; font-size: 16px; border: 1.5px solid transparent; transition: transform 0.1s ease; }
+.vote-btn:active { transform: scale(0.96); }
+.vote-btn.on { background: color-mix(in srgb, var(--c-ok) 18%, var(--c-surface)); border-color: var(--c-ok); }
+.vote-btn.on.down { background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface)); border-color: var(--c-danger); }
+.voters { display: flex; flex-direction: column; gap: 2px; }
+.ready-btn { min-height: 52px; font-size: 17px; margin-top: 4px; }
+.warn-line { background: color-mix(in srgb, #f5a524 20%, var(--c-surface)); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 650; }
+.want-line { background: var(--c-accent-soft); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 650; color: var(--c-accent); }
+.want-btn { width: 100%; justify-content: center; min-height: 52px; font-weight: 700; }
+.wish-empty { padding-left: 4px; }
+.onboard { gap: 18px; }
+.onboard-menu { display: flex; flex-direction: column; gap: 12px; }
+.onboard-card { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 22px; padding: 20px; font-size: 18px; }
+.onboard-card:active { transform: scale(0.98); }
+.onboard-ico { font-size: 38px; }
+.onboard-form { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
+.code-input { text-align: center; font-size: 28px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; }
+.invite-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
+.code-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.code-box { font-size: 30px; font-weight: 850; letter-spacing: 0.25em; font-variant-numeric: tabular-nums; }
+.invite-btn { flex: none; }
+.member-row { padding-bottom: 8px; }
+.member-tools { display: flex; align-items: center; gap: 8px; padding: 0 16px 6px; flex-wrap: wrap; }
+.danger-btn { background: color-mix(in srgb, var(--c-danger) 10%, var(--c-surface)); color: var(--c-danger); }
+.hub-row { min-height: 68px; }
+.tag-own { margin-left: 6px; font-size: 11px; font-weight: 700; color: var(--c-accent); background: var(--c-accent-soft); border-radius: 999px; padding: 2px 8px; vertical-align: middle; }
+.shop-add { display: flex; flex-direction: column; gap: 6px; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: var(--radius); padding: 10px; }
+.week-row { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 16px; min-height: 64px; }
+.week-day { width: 74px; flex-shrink: 0; display: flex; flex-direction: column; }
+.month-nav { display: flex; align-items: center; gap: 2px; }
+.stat-big { font-size: 28px; font-weight: 850; color: var(--c-accent); padding-right: 14px; }
+.pad-in { padding: 14px 16px; }
+.bars { list-style: none; display: flex; flex-direction: column; gap: 10px; }
+.bars li { display: grid; grid-template-columns: minmax(70px, 38%) 1fr auto; align-items: center; gap: 10px; }
+.bar-label { font-size: 14px; font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bar-track { height: 10px; border-radius: 10px; background: var(--c-chip); overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--c-accent); transform-origin: left; border-radius: 10px; }
+.bar-val { min-width: 22px; text-align: right; }
+.outside { min-height: 80dvh; justify-content: center; }
+.bottom-nav .nav-item { font-size: 11px; }
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,

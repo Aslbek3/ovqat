@@ -1,13 +1,14 @@
 import type { Metadata, Viewport } from "next";
 import Script from "next/script";
+import { Suspense } from "react";
 import "./globals.css";
 import TelegramInit from "@/components/TelegramInit";
-import { Suspense } from "react";
-import BottomNav, { NavLinks } from "@/components/BottomNav";
+import AppProvider from "@/components/AppProvider";
+import BottomNav from "@/components/BottomNav";
 
 export const metadata: Metadata = {
   title: "Ovqat tanla",
-  description: "Bugun nima ovqat qilishni tanlab beradi",
+  description: "Oila bilan bugun nima pishirishni hal qiling",
 };
 
 export const viewport: Viewport = {
@@ -27,10 +28,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     <html lang="uz">
       <body>
         <TelegramInit />
-        <main className="app">{children}</main>
-        <Suspense fallback={<NavLinks pathname={null} />}>
-          <BottomNav />
-        </Suspense>
+        <main className="app">
+          <AppProvider>
+            {children}
+            <Suspense fallback={null}>
+              <BottomNav />
+            </Suspense>
+          </AppProvider>
+        </main>
         <Script src="https://telegram.org/js/telegram-web-app.js" strategy="beforeInteractive" />
       </body>
     </html>

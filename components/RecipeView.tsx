@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CookMode from "./CookMode";
+import { useApp } from "./AppProvider";
 import { RecipeSkeleton } from "./Skeleton";
 import { categoryOf, type RecipeDTO } from "@/lib/constants";
 import { api } from "@/lib/client";
@@ -13,6 +14,7 @@ const DEFAULT_PEOPLE = 4;
 
 export default function RecipeView({ id }: { id: number }) {
   const router = useRouter();
+  const { isCook } = useApp();
   const [data, setData] = useState<RecipeDTO | null>(null);
   const [error, setError] = useState("");
   const [people, setPeople] = useState(DEFAULT_PEOPLE);
@@ -81,21 +83,26 @@ export default function RecipeView({ id }: { id: number }) {
         </div>
       </header>
 
+      {data.isOverride && <p className="muted small">✏️ Bu retsept oilangiz uchun o'zgartirilgan</p>}
       {hasRecipe && (
         <div className="verify-row">
           {dish.isVerified ? (
             <>
               <span className="badge badge-ok">✅ Tekshirilgan</span>
-              <button className="link-btn small" onClick={() => setVerified(false)}>
-                Bekor qilish
-              </button>
+              {isCook && (
+                <button className="link-btn small" onClick={() => setVerified(false)}>
+                  Bekor qilish
+                </button>
+              )}
             </>
           ) : (
             <>
               <span className="badge badge-warn">⚠️ Tekshirilmagan</span>
-              <button className="mini-btn" onClick={() => setVerified(true)}>
-                Tekshirildi ✅
-              </button>
+              {isCook && (
+                <button className="mini-btn" onClick={() => setVerified(true)}>
+                  Tekshirildi ✅
+                </button>
+              )}
             </>
           )}
         </div>
@@ -107,10 +114,12 @@ export default function RecipeView({ id }: { id: number }) {
             📖
           </div>
           <p className="stage-title">Retsept hali yo&apos;q</p>
-          <p className="muted">Ovqatlar sahifasida tahrirlash orqali qo&apos;shishingiz mumkin.</p>
-          <Link href="/ovqatlar" className="btn btn-primary">
-            📋 Ovqatlar
-          </Link>
+          <p className="muted">{isCook ? "Ovqatlar sahifasida tahrirlash orqali qo'shishingiz mumkin." : "Oshpaz qo'shganda shu yerda ko'rinadi."}</p>
+          {isCook && (
+            <Link href="/ovqatlar" className="btn btn-primary">
+              📋 Ovqatlar
+            </Link>
+          )}
           <button className="btn btn-secondary" onClick={() => openExternal(youtubeSearchUrl(dish.name))}>
             ▶️ YouTube&apos;da ko&apos;rish
           </button>

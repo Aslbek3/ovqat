@@ -61,6 +61,45 @@ export function timeLabel(date: Date) {
   return tashkentParts(date).time;
 }
 
+export const isDateKey = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
+
+/** Kun kaliti ± n kun ("2026-12-31", 1 → "2027-01-01") */
+export function addDays(key: string, n: number) {
+  const [y, m, d] = key.split("-").map(Number);
+  return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10);
+}
+
+export const monthKey = (date: Date) => dayKey(date).slice(0, 7);
+
+/** Toshkent vaqti bo'yicha oyning boshi (UTC instant) */
+export const monthStart = (ym: string) => new Date(`${ym}-01T00:00:00+05:00`);
+
+export function nextMonthKey(ym: string) {
+  const [y, m] = ym.split("-").map(Number);
+  return m === 12 ? `${y + 1}-01` : `${y}-${String(m + 1).padStart(2, "0")}`;
+}
+
+/** Bot xabarlari 22:00–07:00 oralig'ida yuborilmaydi (Toshkent vaqti) */
+export function isQuietHour(date = new Date()) {
+  const h = tashkentParts(date).hour;
+  return h >= 22 || h < 7;
+}
+
+/** "Bugun", "Ertaga" yoki "12-dekabr" */
+export function relativeDayLabel(key: string, now = new Date()) {
+  const today = dayKey(now);
+  if (key === today) return "Bugun";
+  if (key === addDays(today, 1)) return "Ertaga";
+  const [, m, d] = key.split("-").map(Number);
+  return `${d}-${MONTHS[m - 1]}`;
+}
+
+/** Hafta kunining nomi: "dushanba" */
+export function weekdayName(key: string) {
+  const names = ["yakshanba", "dushanba", "seshanba", "chorshanba", "payshanba", "juma", "shanba"];
+  return names[new Date(`${key}T12:00:00Z`).getUTCDay()];
+}
+
 /** 05:00–10:59 nonushta, 11:00–15:59 tushlik, qolgani kechki */
 export function mealForHour(hour: number): MealKey {
   if (hour >= 5 && hour < 11) return "nonushta";

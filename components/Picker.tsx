@@ -1,9 +1,9 @@
 "use client";
-import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Chip, { toggle } from "./Chip";
 import ResultCard from "./ResultCard";
 import Toast, { type ToastData } from "./Toast";
+import PlanSheet, { type PlanResult } from "./PlanSheet";
 import { HomeSkeleton } from "./Skeleton";
 import {
   CATEGORIES,
@@ -22,7 +22,6 @@ import { EMPTY_FILTERS, SESSION_KEY, restoreSession, type Filters, type SessionS
 import type { PickResponse, RelaxKey } from "@/lib/pick-core";
 import { hapticImpact, hapticNotify } from "@/lib/telegram";
 
-type TodayEntry = { id: number; dishName: string; cookedAt: string; dish: DishDTO | null };
 type Phase = "idle" | "spinning" | "result" | "empty";
 
 const RELAX_LABEL: Record<RelaxKey, string> = {
@@ -37,11 +36,10 @@ const RELAX_LABEL: Record<RelaxKey, string> = {
 
 const REEL_MS = 600;
 
-export default function Picker() {
+export default function Picker({ onPlanned, before }: { onPlanned?: () => void; before?: React.ReactNode }) {
   const [session, setSession] = useState<SessionState | null>(null);
   const sessionRef = useRef<SessionState | null>(null);
-  const [today, setToday] = useState<TodayEntry | null | undefined>(undefined);
-  const [changing, setChanging] = useState(false);
+  const [planFor, setPlanFor] = useState<PickedDish | null>(null);
   const [ingredients, setIngredients] = useState<IngredientDTO[]>([]);
   const names = useRef<string[]>([]);
   const [phase, setPhase] = useState<Phase>("idle");
@@ -71,9 +69,6 @@ export default function Picker() {
     } catch {}
     commit(restoreSession(saved, new Date()));
     setBanner(seasonBanner(currentSeason()));
-    api<{ entry: TodayEntry | null }>("/api/today")
-      .then((r) => setToday(r.entry))
-      .catch(() => setToday(null));
     api<IngredientDTO[]>("/api/ingredients").then(setIngredients).catch(() => {});
     api<DishDTO[]>("/api/dishes")
       .then((d) => (names.current = d.filter((x) => !x.isHidden).map((x) => x.name)))
@@ -137,47 +132,28 @@ export default function Picker() {
     }
   };
 
-  const accept = async () => {
-    if (!dish || busy.current) return;
-    busy.current = true;
-    const chosen = dish;
-    const prev = today ?? null;
-    const replaceId = changing && prev ? prev.id : undefined;
-    try {
-      const res = await api<{ id: number; replaced: { dishId: number | null; cookedAt: string } | null }>("/api/history", {
-        method: "POST",
-        body: { dishId: chosen.id, replaceId },
-      });
-      setToday({ id: res.id, dishName: chosen.name, cookedAt: new Date().toISOString(), dish: chosen });
-      setChanging(false);
-      setPhase("idle");
-      hapticNotify("success");
-      showToast(`✅ ${chosen.name} tanlandi`, async () => {
-        try {
-          await api(`/api/history/${res.id}`, { method: "DELETE" });
-          if (res.replaced?.dishId && prev) {
-            const r = await api<{ id: number }>("/api/history", {
-              method: "POST",
-              body: { dishId: res.replaced.dishId, cookedAt: res.replaced.cookedAt },
-            });
-            setToday({ ...prev, id: r.id });
-            setChanging(true);
-          } else {
-            setToday(null);
-          }
-          setDish(chosen);
-          setPhase("result");
-          hapticImpact("light");
-        } catch (e) {
-          setError((e as Error).message);
-        }
-      });
-    } catch (e) {
-      setError((e as Error).message);
-      hapticNotify("error");
-    } finally {
-      busy.current = false;
-    }
+  const accept = () => {
+    if (dish && !busy.current) setPlanFor(dish);
+  };
+
+  /** Reja saqlandi: "Bekor qilish" — eski holatga qaytaradi */
+  const planned = (r: PlanResult) => {
+    setPlanFor(null);
+    setPhase("idle");
+    const s = sessionRef.current;
+    if (s) commit({ ...s, exclude: [] });
+    hapticNotify("success");
+    onPlanned?.();
+    showToast(`✅ ${r.plan.dishName} rejaga qo'shildi`, async () => {
+      try {
+        if (r.previous && r.previous.dishId)
+          await api("/api/plans", { method: "POST", body: { date: r.previous.date, meal: r.previous.meal, dishId: r.previous.dishId, cookId: r.previous.cookId, people: r.previous.people } });
+        else await api(`/api/plans/${r.plan.id}`, { method: "DELETE" });
+        onPlanned?.();
+      } catch (e) {
+        setError((e as Error).message);
+      }
+    });
   };
 
   const toggleFavorite = async () => {
@@ -227,7 +203,7 @@ export default function Picker() {
 
   const clearAll = () => commit({ ...sessionRef.current!, filters: EMPTY_FILTERS, ignoreRecent: false });
 
-  if (!session || today === undefined) {
+  if (!session) {
     return (
       <div className="page home">
         <PageHead banner={banner} />
@@ -237,45 +213,6 @@ export default function Picker() {
   }
 
   const f = session.filters;
-
-  // ---- Bugun tanlangan ----
-  if (today && !changing && phase === "idle") {
-    const cat = today.dish ? categoryOf(today.dish.category) : null;
-    return (
-      <div className="page home">
-        <PageHead banner={banner} />
-        <section className="today-card">
-          <p className="today-label">Bugun:</p>
-          <h2 className="today-name">
-            {today.dishName} <span aria-hidden>{cat?.emoji ?? "🍽️"}</span>
-          </h2>
-          {today.dish && (
-            <div className="meta">
-              <span className="pill">⏱ {today.dish.cookTime} daq</span>
-              {cat && <span className="pill">{cat.label}</span>}
-            </div>
-          )}
-          {today.dish && (
-            <Link href={`/retsept/${today.dish.id}`} className="btn btn-soft recipe-btn">
-              📖 Retsept
-            </Link>
-          )}
-          <p className="muted small">Yoqimli ishtaha! 😋</p>
-        </section>
-        <button
-          className="btn btn-secondary btn-xxl"
-          onClick={() => {
-            setChanging(true);
-            setPhase("idle");
-          }}
-        >
-          🔄 O&apos;zgartirish
-        </button>
-        {error && <p className="error">{error}</p>}
-        {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
-      </div>
-    );
-  }
 
   // ---- Faol filtrlar (✕ bilan) ----
   const active: { key: string; label: string; remove: () => void }[] = [];
@@ -299,23 +236,7 @@ export default function Picker() {
   return (
     <div className="page home">
       <PageHead banner={banner} />
-
-      {changing && today && (
-        <div className="notice">
-          <span>
-            Bugun: <b>{today.dishName}</b>
-          </span>
-          <button
-            className="link-btn"
-            onClick={() => {
-              setChanging(false);
-              setPhase("idle");
-            }}
-          >
-            Qoldirish
-          </button>
-        </div>
-      )}
+      {before}
 
       <section className={`stage stage-${phase}`} aria-live="polite">
         {phase === "idle" && (
@@ -384,7 +305,7 @@ export default function Picker() {
               Boshqasi 🔄
             </button>
             <button className="btn btn-primary btn-xl" onClick={accept}>
-              Shuni qilaman ✅
+              Rejaga qo'shish 📅
             </button>
           </div>
         ) : (
@@ -487,6 +408,7 @@ export default function Picker() {
         )}
       </section>
 
+      {planFor && <PlanSheet dish={planFor} defaultMeal={f.meals[0]} onClose={() => setPlanFor(null)} onSaved={planned} />}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
     </div>
   );

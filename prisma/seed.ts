@@ -32,11 +32,10 @@ async function main() {
       forLunch: meals.includes("t"),
       forDinner: meals.includes("k"),
     };
-    await prisma.dish.upsert({
-      where: { name },
-      update: { ...data, ingredients: { set: ids } },
-      create: { name, ...data, ingredients: { connect: ids } },
-    });
+    // Katalog taomi: groupId = null (compound unique'da null ishlamaydi — findFirst)
+    const existing = await prisma.dish.findFirst({ where: { name, groupId: null } });
+    if (existing) await prisma.dish.update({ where: { id: existing.id }, data: { ...data, ingredients: { set: ids } } });
+    else await prisma.dish.create({ data: { name, groupId: null, ...data, ingredients: { connect: ids } } });
   }
 
   // ---- Retseptlar ----
@@ -52,18 +51,18 @@ async function main() {
   let written = 0;
   for (const [name, raw] of Object.entries(RECIPES)) {
     const r = parseSeedRecipe(raw);
-    const dish = await prisma.dish.findUnique({
-      where: { name },
-      include: { _count: { select: { recipeItems: true, steps: true } } },
-    });
+    const dish = await prisma.dish.findFirst({ where: { name, groupId: null } });
     if (!dish) continue;
-    if (!force && (dish._count.recipeItems > 0 || dish._count.steps > 0)) continue;
+    // Faqat ASOSIY retsept (groupId = null) tekshiriladi/yoziladi; oilalarning override'lariga tegmaydi
+    const base = { dishId: dish.id, groupId: null };
+    const [nItems, nSteps] = await Promise.all([prisma.recipeIngredient.count({ where: base }), prisma.recipeStep.count({ where: base })]);
+    if (!force && (nItems > 0 || nSteps > 0)) continue;
     await prisma.$transaction([
-      prisma.recipeIngredient.deleteMany({ where: { dishId: dish.id } }),
-      prisma.recipeStep.deleteMany({ where: { dishId: dish.id } }),
+      prisma.recipeIngredient.deleteMany({ where: base }),
+      prisma.recipeStep.deleteMany({ where: base }),
       prisma.dish.update({ where: { id: dish.id }, data: { servings: r.servings } }),
-      prisma.recipeIngredient.createMany({ data: r.items.map((it, position) => ({ dishId: dish.id, position, ...it })) }),
-      prisma.recipeStep.createMany({ data: r.steps.map((st, position) => ({ dishId: dish.id, position, ...st })) }),
+      prisma.recipeIngredient.createMany({ data: r.items.map((it, position) => ({ ...base, position, ...it })) }),
+      prisma.recipeStep.createMany({ data: r.steps.map((st, position) => ({ ...base, position, ...st })) }),
     ]);
     written++;
   }

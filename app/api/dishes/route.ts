@@ -1,33 +1,9 @@
-import { connection } from "next/server";
-import { prisma } from "@/lib/db";
-import { getAllDishes, isUniqueViolation, mealFlags, parseDishInput, parseFlags, toDTO } from "@/lib/dishes";
+import { body, ok, withActor } from "@/lib/api";
+import { createDish, listDishes, type Scope } from "@/lib/services/dishes";
 
-export async function GET() {
-  await connection();
-  return Response.json(await getAllDishes());
-}
+const scopeOf = (request: Request): Scope => (new URL(request.url).searchParams.get("scope") === "catalog" ? "catalog" : "group");
 
-export async function POST(request: Request) {
-  const body = await request.json().catch(() => null);
-  const parsed = parseDishInput(body);
-  if (!parsed.ok) return Response.json({ error: parsed.error }, { status: 400 });
-  const { name, category, cookTime, season, meals, ingredientIds } = parsed.data;
-  try {
-    const dish = await prisma.dish.create({
-      data: {
-        name,
-        category,
-        cookTime,
-        season,
-        ...mealFlags(meals),
-        ...parseFlags(body),
-        ingredients: { connect: ingredientIds.map((id) => ({ id })) },
-      },
-      include: { ingredients: true },
-    });
-    return Response.json(toDTO(dish), { status: 201 });
-  } catch (e) {
-    if (isUniqueViolation(e)) return Response.json({ error: "Bu nomli ovqat allaqachon bor" }, { status: 409 });
-    throw e;
-  }
-}
+/** ?scope=catalog — umumiy katalog (faqat superadmin) */
+export const GET = withActor(async (request, actor) => ok(await listDishes(actor, scopeOf(request))));
+
+export const POST = withActor(async (request, actor) => ok(await createDish(actor, await body(request), scopeOf(request)), 201));

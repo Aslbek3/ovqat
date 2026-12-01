@@ -22,6 +22,15 @@ export type PickContext = {
   lastCooked: Map<number, Date>;
   /** Kecha qilingan ovqatlarning turlari */
   yesterdayCategories: Set<string>;
+  // ---- Oila bo'yicha (ixtiyoriy; berilmasa: 1 a'zo, hech kim belgilamagan) ----
+  /** Oiladagi a'zolar soni */
+  memberCount?: number;
+  /** Ovqat → ❤️ bosgan a'zolar soni */
+  favCounts?: Map<number, number>;
+  /** Ovqat → 🚫 bosgan (yemaydigan) a'zolar ismlari */
+  dislikers?: Map<number, string[]>;
+  /** Ovqat → "xohlayman" degan a'zolar ismlari (bajarilmagan so'rovlar) */
+  wished?: Map<number, string[]>;
 };
 
 export type PickResponse =
@@ -29,7 +38,12 @@ export type PickResponse =
   | { dish: null; suggestions: { key: RelaxKey; count: number }[] };
 
 export const WEIGHTS = {
+  /** Hamma a'zo ❤️ bossa shuncha; bir qismi bossa — shu nisbatda */
   favorite: 2,
+  /** Kim yemasa — ovqat kamroq chiqadi */
+  dislike: 0.3,
+  /** "Men buni xohlayman" */
+  wish: 2,
   seasonMatch: 1.5,
   seasonOff: 0.35,
   contrast: 1.8,
@@ -83,12 +97,31 @@ export function contrastFactor(category: string, yesterday: Set<string>): number
   return 1;
 }
 
+/** ❤️: oila a'zolarining qancha qismi sevsa, shuncha oshadi (1 kishilik oilada ×2) */
+export function favoriteFactor(favCount: number, memberCount: number): number {
+  if (favCount <= 0) return 1;
+  return 1 + (WEIGHTS.favorite - 1) * Math.min(1, favCount / Math.max(1, memberCount));
+}
+
+/** 🚫: yarmidan ko'pi yemasa — umuman chiqmaydi (×0 emas, tanlovdan chiqariladi) */
+export function isExcludedByDislikes(dishId: number, ctx: PickContext): boolean {
+  const d = ctx.dislikers?.get(dishId)?.length ?? 0;
+  return d > 0 && d * 2 > Math.max(1, ctx.memberCount ?? 1);
+}
+
+/** 🚫: kamida bittasi yemasa — ×0.3 */
+export function dislikeFactor(dishId: number, ctx: PickContext): number {
+  return (ctx.dislikers?.get(dishId)?.length ?? 0) > 0 ? WEIGHTS.dislike : 1;
+}
+
 export function dishWeight(d: DishDTO, ctx: PickContext): number {
   return (
     recencyFactor(daysSince(ctx.lastCooked.get(d.id), ctx.now)) *
     seasonFactor(d.season, ctx.season) *
     contrastFactor(d.category, ctx.yesterdayCategories) *
-    (d.isFavorite ? WEIGHTS.favorite : 1)
+    favoriteFactor(ctx.favCounts?.get(d.id) ?? 0, ctx.memberCount ?? 1) *
+    dislikeFactor(d.id, ctx) *
+    (ctx.wished?.has(d.id) ? WEIGHTS.wish : 1)
   );
 }
 
@@ -140,8 +173,8 @@ export function choose(all: DishDTO[], req: PickRequest, ctx: PickContext, rng: 
   const keys = Object.keys(checks) as RelaxKey[];
   const passes = (d: DishDTO, skip?: RelaxKey) => keys.every((k) => k === skip || checks[k](d));
 
-  // 🚫 "Yoqmaydi" — hech qachon chiqmaydi
-  const visible = all.filter((d) => !d.isHidden);
+  // 🚫 Yarmidan ko'pi yemaydigan ovqat hech qachon chiqmaydi
+  const visible = all.filter((d) => !isExcludedByDislikes(d.id, ctx));
   const pool = visible.filter((d) => passes(d));
 
   if (pool.length > 0) {
@@ -154,7 +187,16 @@ export function choose(all: DishDTO[], req: PickRequest, ctx: PickContext, rng: 
     const complete = fresh.filter((d) => missing(d)!.length === 0);
     const tier = complete.length > 0 ? complete : fresh;
     const dish = weightedPick(tier, (d) => dishWeight(d, ctx), rng);
-    return { dish: { ...dish, missing: missing(dish)! }, poolSize: fresh.length, cycled };
+    return {
+      dish: {
+        ...dish,
+        missing: missing(dish)!,
+        dislikedBy: ctx.dislikers?.get(dish.id) ?? [],
+        wantedBy: ctx.wished?.get(dish.id) ?? [],
+      },
+      poolSize: fresh.length,
+      cycled,
+    };
   }
 
   // Hech narsa qolmadi — qaysi filtrni yumshatsa nechta ovqat chiqishini hisoblaymiz
@@ -181,4 +223,26 @@ export function choose(all: DishDTO[], req: PickRequest, ctx: PickContext, rng: 
     .filter((s) => s.count > 0)
     .sort((a, b) => b.count - a.count);
   return { dish: null, suggestions };
+}
+
+/**
+ * Haftalik menyu: har kun uchun bittadan ovqat. Hafta ichida takrorlanmaydi (variantlar yetarli bo'lsa),
+ * har kunning "kecha"si — oldingi kunning tanlovi (suyuq → quyuq almashinuvi hafta ichida ham ishlaydi).
+ */
+export function generateWeek(
+  all: DishDTO[],
+  req: PickRequest,
+  ctx: PickContext,
+  days: string[],
+  rng: () => number = Math.random,
+): { date: string; dish: PickedDish | null }[] {
+  const exclude: number[] = [...req.exclude];
+  let yesterday = ctx.yesterdayCategories;
+  return days.map((date) => {
+    const res = choose(all, { ...req, exclude }, { ...ctx, yesterdayCategories: yesterday }, rng);
+    if (!res.dish) return { date, dish: null };
+    exclude.push(res.dish.id);
+    yesterday = new Set([res.dish.category]);
+    return { date, dish: res.dish };
+  });
 }
