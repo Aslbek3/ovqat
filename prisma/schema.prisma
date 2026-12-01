@@ -1,0 +1,60 @@
+// Ovqat tanla — ma'lumotlar bazasi sxemasi (SQLite, Prisma 6)
+//
+// Kelajak rejasi (2-bosqich, oila funksiyasi):
+//   Family  — oila (Telegram guruh yoki taklif kodi orqali)
+//   Member  — oila a'zosi (telegramId, familyId)
+//   Vote    — a'zolarning taklif qilingan ovqatga ovozi
+// Hozircha ular QURILMAGAN. History jadvalida familyId / memberId
+// ustunlari bo'sh (null) holda turibdi — keyin relation qo'shiladi.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Dish {
+  id           Int          @id @default(autoincrement())
+  name         String       @unique
+  /// suyuq | quyuq | xamirli | salat
+  category     String
+  /// Taxminiy tayyorlash vaqti, daqiqada
+  cookTime     Int
+  /// hamma | qish | yoz
+  season       String       @default("hamma")
+  forBreakfast Boolean      @default(false)
+  forLunch     Boolean      @default(false)
+  forDinner    Boolean      @default(false)
+  ingredients  Ingredient[]
+  history      History[]
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+}
+
+model Ingredient {
+  id     Int    @id @default(autoincrement())
+  name   String @unique
+  emoji  String @default("")
+  /// Chip'lar tartibi
+  sort   Int    @default(0)
+  dishes Dish[]
+}
+
+model History {
+  id       Int      @id @default(autoincrement())
+  /// Ovqat o'chirilsa ham tarix yozuvi qoladi (dishName orqali)
+  dishId   Int?
+  dish     Dish?    @relation(fields: [dishId], references: [id], onDelete: SetNull)
+  dishName String
+  cookedAt DateTime @default(now())
+
+  // --- 2-bosqich uchun joy (hozircha doim null) ---
+  familyId Int?
+  memberId Int?
+
+  @@index([cookedAt])
+  @@index([familyId, cookedAt])
+}
