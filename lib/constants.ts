@@ -20,9 +20,14 @@ export const SEASONS = [
 ] as const;
 
 export const TIME_OPTIONS = [15, 30, 60, 90] as const;
+/** ⚡ Tez filtri */
+export const QUICK_TIME = 30;
 
 export const NO_REPEAT_DAYS = 7;
 export const TIMEZONE = "Asia/Tashkent";
+
+/** 🥩 Go'shtli / 🌱 Go'shtsiz filtrlari shu masalliqlarga qaraydi */
+export const MEAT_INGREDIENTS = ["go'sht", "tovuq", "baliq", "kolbasa"];
 
 export type CategoryKey = (typeof CATEGORIES)[number]["key"];
 export type MealKey = (typeof MEALS)[number]["key"];
@@ -30,6 +35,7 @@ export type SeasonKey = (typeof SEASONS)[number]["key"];
 
 export const categoryOf = (key: string) => CATEGORIES.find((c) => c.key === key);
 export const seasonOf = (key: string) => SEASONS.find((s) => s.key === key);
+export const mealOf = (key: string) => MEALS.find((m) => m.key === key);
 
 /** Toshkent vaqti bo'yicha oy (1–12) */
 export function monthInTashkent(date = new Date()): number {
@@ -44,14 +50,7 @@ export function currentSeason(date = new Date()): "qish" | "yoz" | null {
   return null;
 }
 
-/**
- * Qishda "yoz" taomlari, yozda "qish" taomlari chiqmaydi.
- * Bahor va kuzda (oraliq oylar) hammasi chiqadi.
- */
-export function seasonAllows(dishSeason: string, now: "qish" | "yoz" | null): boolean {
-  if (dishSeason === "hamma" || now === null) return true;
-  return dishSeason === now;
-}
+export type IngredientDTO = { id: number; name: string; emoji: string };
 
 export type DishDTO = {
   id: number;
@@ -60,14 +59,31 @@ export type DishDTO = {
   cookTime: number;
   season: SeasonKey;
   meals: MealKey[];
-  ingredients: { id: number; name: string; emoji: string }[];
+  isFavorite: boolean;
+  isHidden: boolean;
+  ingredients: IngredientDTO[];
 };
 
-export type IngredientDTO = { id: number; name: string; emoji: string };
+/** Random natijasidagi ovqat: qaysi masalliq yetishmasligi bilan */
+export type PickedDish = DishDTO & { missing: IngredientDTO[] };
 
 export type HistoryDTO = {
   id: number;
   dishId: number | null;
   dishName: string;
+  category: CategoryKey | null;
   cookedAt: string;
 };
+
+/** Go'sht, tovuq, baliq yoki kolbasa bor */
+export function isMeaty(d: Pick<DishDTO, "ingredients">) {
+  return d.ingredients.some((i) => MEAT_INGREDIENTS.includes(i.name));
+}
+
+/**
+ * 🥗 Yengil: xamirli emas, qizil go'sht va guruch yo'q.
+ * (salatlar, tovuq/baliqli sho'rvalar, tuxumli taomlar va h.k.)
+ */
+export function isLight(d: Pick<DishDTO, "ingredients" | "category">) {
+  return d.category !== "xamirli" && !d.ingredients.some((i) => i.name === "go'sht" || i.name === "guruch");
+}

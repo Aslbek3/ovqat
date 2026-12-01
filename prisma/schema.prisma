@@ -28,6 +28,10 @@ model Dish {
   forBreakfast Boolean      @default(false)
   forLunch     Boolean      @default(false)
   forDinner    Boolean      @default(false)
+  /// ❤️ Sevimli — random'da ko'proq chiqadi
+  isFavorite   Boolean      @default(false)
+  /// 🚫 Yoqmaydi — random'da umuman chiqmaydi
+  isHidden     Boolean      @default(false)
   ingredients  Ingredient[]
   history      History[]
   createdAt    DateTime     @default(now())

@@ -9,7 +9,9 @@
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
     "setup": "prisma migrate deploy && tsx prisma/seed.ts",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "tsx --test \"tests/**/*.test.ts\"",
+    "test:api": "node tests/api.smoke.mjs"
   },
   "dependencies": {
     "@prisma/client": "^6.19.3",

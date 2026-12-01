@@ -1,9 +1,11 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { NO_REPEAT_DAYS, type HistoryDTO } from "@/lib/constants";
-import { api, dayKey, dayLabel, timeLabel } from "@/lib/client";
+import { NO_REPEAT_DAYS, categoryOf, type HistoryDTO } from "@/lib/constants";
+import { api } from "@/lib/client";
+import { dayKey, dayLabel, timeLabel } from "@/lib/dates";
 import { confirmDialog, hapticNotify } from "@/lib/telegram";
+import { ListSkeleton, Skel } from "./Skeleton";
 
 export default function HistoryList() {
   const [items, setItems] = useState<HistoryDTO[] | null>(null);
@@ -29,14 +31,14 @@ export default function HistoryList() {
     }
   };
 
-  const groups: { label: string; items: HistoryDTO[] }[] = [];
+  const groups: { key: string; label: string; items: HistoryDTO[] }[] = [];
   if (items && now) {
     const byKey = new Map<string, HistoryDTO[]>();
     for (const h of items) {
       const k = dayKey(new Date(h.cookedAt));
       if (!byKey.has(k)) {
         byKey.set(k, []);
-        groups.push({ label: dayLabel(new Date(h.cookedAt), now), items: byKey.get(k)! });
+        groups.push({ key: k, label: dayLabel(new Date(h.cookedAt), now), items: byKey.get(k)! });
       }
       byKey.get(k)!.push(h);
     }
@@ -51,15 +53,24 @@ export default function HistoryList() {
       </header>
 
       {error && <p className="error">{error}</p>}
-      {!items && !error && <p className="muted center pad">Yuklanmoqda…</p>}
+
+      {!items && !error && (
+        <section className="group">
+          <Skel w={90} h={14} />
+          <ListSkeleton rows={5} />
+        </section>
+      )}
 
       {items && items.length === 0 && (
         <div className="empty-state">
-          <div className="big-emoji" aria-hidden>
+          <div className="empty-illus" aria-hidden>
             🍳
           </div>
-          <p>Hali hech narsa yozilmagan.</p>
-          <p className="muted small">Ovqat tanlab, &quot;Shuni qilaman ✅&quot; ni bosing.</p>
+          <p className="stage-title">Hali hech narsa yo&apos;q</p>
+          <p className="muted">
+            Ovqat tanlab, &quot;Shuni qilaman ✅&quot; ni bosing —<br />
+            shu yerda kunma-kun yig&apos;ilib boradi.
+          </p>
           <Link href="/" className="btn btn-primary">
             🎲 Ovqat tanlash
           </Link>
@@ -67,18 +78,22 @@ export default function HistoryList() {
       )}
 
       {groups.map((g) => (
-        <section key={g.label} className="group">
+        <section key={g.key} className="group">
           <h2 className="group-title">{g.label}</h2>
           <ul className="list">
             {g.items.map((h) => {
               const locked = h.dishId !== null && new Date(h.cookedAt).getTime() >= lockLimit;
+              const cat = h.category ? categoryOf(h.category) : null;
               return (
                 <li key={h.id} className="row">
+                  <span className="row-emoji" aria-hidden>
+                    {cat?.emoji ?? "🍽️"}
+                  </span>
                   <div className="row-main">
                     <span className="row-title">{h.dishName}</span>
                     <span className="muted small">
                       {timeLabel(new Date(h.cookedAt))}
-                      {locked && ` · 🔒 ${NO_REPEAT_DAYS} kun random'da chiqmaydi`}
+                      {locked && ` · 🔒 ${NO_REPEAT_DAYS} kun chiqmaydi`}
                       {h.dishId === null && " · ovqat o'chirilgan"}
                     </span>
                   </div>

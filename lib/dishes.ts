@@ -24,6 +24,8 @@ export function toDTO(d: DishWithIngs): DishDTO {
     cookTime: d.cookTime,
     season: d.season as SeasonKey,
     meals,
+    isFavorite: d.isFavorite,
+    isHidden: d.isHidden,
     ingredients: [...d.ingredients]
       .sort((a, b) => a.sort - b.sort)
       .map((i) => ({ id: i.id, name: i.name, emoji: i.emoji })),
@@ -63,6 +65,15 @@ export function parseDishInput(body: unknown):
     : [];
 
   return { ok: true, data: { name, category, cookTime, season, meals, ingredientIds } };
+}
+
+/** ❤️ / 🚫 belgilari (PATCH va forma uchun). Berilmagan maydon o'zgarmaydi. */
+export function parseFlags(body: unknown): { isFavorite?: boolean; isHidden?: boolean } {
+  const b = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const out: { isFavorite?: boolean; isHidden?: boolean } = {};
+  if (typeof b.isFavorite === "boolean") out.isFavorite = b.isFavorite;
+  if (typeof b.isHidden === "boolean") out.isHidden = b.isHidden;
+  return out;
 }
 
 export function mealFlags(meals: string[]) {

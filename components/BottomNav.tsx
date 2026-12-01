@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { hapticSelect } from "@/lib/telegram";
 
 const TABS = [
-  { href: "/", label: "Tanlash", icon: "🎲" },
+  { href: "/", label: "Bosh sahifa", icon: "🏠" },
   { href: "/tarix", label: "Tarix", icon: "📜" },
   { href: "/ovqatlar", label: "Ovqatlar", icon: "📋" },
 ] as const;

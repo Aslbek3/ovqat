@@ -5,15 +5,17 @@ export default function Chip({
   active,
   onClick,
   children,
+  className = "",
 }: {
   active: boolean;
   onClick: () => void;
   children: React.ReactNode;
+  className?: string;
 }) {
   return (
     <button
       type="button"
-      className={`chip${active ? " active" : ""}`}
+      className={`chip${active ? " active" : ""} ${className}`}
       aria-pressed={active}
       onClick={() => {
         hapticSelect();

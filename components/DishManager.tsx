@@ -1,17 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Chip, { toggle } from "./Chip";
-import {
-  CATEGORIES,
-  MEALS,
-  SEASONS,
-  categoryOf,
-  seasonOf,
-  type DishDTO,
-  type IngredientDTO,
-} from "@/lib/constants";
+import { ListSkeleton, Skel } from "./Skeleton";
+import { CATEGORIES, MEALS, SEASONS, categoryOf, seasonOf, type DishDTO, type IngredientDTO } from "@/lib/constants";
 import { api, normalize } from "@/lib/client";
-import { bindTgBackButton, confirmDialog, hapticNotify } from "@/lib/telegram";
+import { bindTgBackButton, confirmDialog, hapticImpact, hapticNotify } from "@/lib/telegram";
 
 type Form = {
   id: number | null;
@@ -21,15 +14,30 @@ type Form = {
   cookTime: string;
   season: string;
   ingredientIds: number[];
+  isFavorite: boolean;
+  isHidden: boolean;
 };
 
-const NEW_FORM: Form = { id: null, name: "", category: "", meals: [], cookTime: "30", season: "hamma", ingredientIds: [] };
+type Tab = "all" | "fav" | "hidden";
+
+const NEW_FORM: Form = {
+  id: null,
+  name: "",
+  category: "",
+  meals: [],
+  cookTime: "30",
+  season: "hamma",
+  ingredientIds: [],
+  isFavorite: false,
+  isHidden: false,
+};
 const MEAL_SHORT: Record<string, string> = { nonushta: "Nonushta", tushlik: "Tushlik", kechki: "Kechki" };
 
 export default function DishManager() {
   const [dishes, setDishes] = useState<DishDTO[] | null>(null);
   const [ingredients, setIngredients] = useState<IngredientDTO[]>([]);
   const [query, setQuery] = useState("");
+  const [tab, setTab] = useState<Tab>("all");
   const [form, setForm] = useState<Form | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
@@ -42,16 +50,42 @@ export default function DishManager() {
   }, []);
 
   // Telegram ichida: forma ochiq bo'lsa "Orqaga" tugmasi formani yopadi
-  useEffect(() => bindTgBackButton(form !== null, () => setForm(null)), [form !== null]); // eslint-disable-line react-hooks/exhaustive-deps
+  const formOpen = form !== null;
+  useEffect(() => bindTgBackButton(formOpen, () => setForm(null)), [formOpen]);
+
+  const counts = useMemo(
+    () => ({
+      all: dishes?.length ?? 0,
+      fav: dishes?.filter((d) => d.isFavorite).length ?? 0,
+      hidden: dishes?.filter((d) => d.isHidden).length ?? 0,
+    }),
+    [dishes],
+  );
 
   const filtered = useMemo(() => {
     if (!dishes) return [];
     const q = normalize(query);
-    if (!q) return dishes;
-    return dishes.filter(
-      (d) => normalize(d.name).includes(q) || d.ingredients.some((i) => normalize(i.name).includes(q)),
-    );
-  }, [dishes, query]);
+    return dishes.filter((d) => {
+      if (tab === "fav" && !d.isFavorite) return false;
+      if (tab === "hidden" && !d.isHidden) return false;
+      if (!q) return true;
+      return normalize(d.name).includes(q) || d.ingredients.some((i) => normalize(i.name).includes(q));
+    });
+  }, [dishes, query, tab]);
+
+  const replaceDish = (saved: DishDTO) =>
+    setDishes((list) => [...(list ?? []).filter((d) => d.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)));
+
+  const patch = async (d: DishDTO, flags: Partial<Pick<DishDTO, "isFavorite" | "isHidden">>) => {
+    replaceDish({ ...d, ...flags });
+    hapticImpact("light");
+    try {
+      replaceDish(await api<DishDTO>(`/api/dishes/${d.id}`, { method: "PATCH", body: flags }));
+    } catch (e) {
+      replaceDish(d);
+      setError((e as Error).message);
+    }
+  };
 
   const openEdit = (d: DishDTO) => {
     setError("");
@@ -63,6 +97,8 @@ export default function DishManager() {
       cookTime: String(d.cookTime),
       season: d.season,
       ingredientIds: d.ingredients.map((i) => i.id),
+      isFavorite: d.isFavorite,
+      isHidden: d.isHidden,
     });
   };
 
@@ -78,14 +114,14 @@ export default function DishManager() {
       cookTime: Number(form.cookTime),
       season: form.season,
       ingredientIds: form.ingredientIds,
+      isFavorite: form.isFavorite,
+      isHidden: form.isHidden,
     };
     try {
       const saved = form.id
         ? await api<DishDTO>(`/api/dishes/${form.id}`, { method: "PUT", body })
         : await api<DishDTO>("/api/dishes", { method: "POST", body });
-      setDishes((list) =>
-        [...(list ?? []).filter((d) => d.id !== saved.id), saved].sort((a, b) => a.name.localeCompare(b.name)),
-      );
+      replaceDish(saved);
       setForm(null);
       hapticNotify("success");
     } catch (err) {
@@ -114,7 +150,7 @@ export default function DishManager() {
       <header className="page-head row-between">
         <div>
           <h1>📋 Ovqatlar</h1>
-          {dishes && <p className="muted small">Jami: {dishes.length} ta</p>}
+          {dishes ? <p className="muted small">Jami: {dishes.length} ta</p> : <Skel w={70} h={13} />}
         </div>
         <button
           className="btn btn-primary"
@@ -136,18 +172,50 @@ export default function DishManager() {
           onChange={(e) => setQuery(e.target.value)}
           aria-label="Qidirish"
         />
+        <div className="segments" role="tablist">
+          {(
+            [
+              ["all", "Hammasi", counts.all],
+              ["fav", "❤️ Sevimli", counts.fav],
+              ["hidden", "🚫 Yashirilgan", counts.hidden],
+            ] as const
+          ).map(([key, label, n]) => (
+            <button key={key} role="tab" aria-selected={tab === key} className={`segment${tab === key ? " active" : ""}`} onClick={() => setTab(key)}>
+              {label} {dishes && <span className="muted">{n}</span>}
+            </button>
+          ))}
+        </div>
       </div>
 
       {error && !form && <p className="error">{error}</p>}
-      {!dishes && !error && <p className="muted center pad">Yuklanmoqda…</p>}
-      {dishes && filtered.length === 0 && <p className="muted center pad">Hech narsa topilmadi</p>}
+      {!dishes && !error && <ListSkeleton rows={8} />}
+
+      {dishes && filtered.length === 0 && (
+        <div className="empty-state">
+          <div className="empty-illus" aria-hidden>
+            {query ? "🔍" : tab === "fav" ? "❤️" : tab === "hidden" ? "🙈" : "📋"}
+          </div>
+          <p className="stage-title">
+            {query ? "Hech narsa topilmadi" : tab === "fav" ? "Sevimlilar hali yo'q" : tab === "hidden" ? "Yashirilgan ovqat yo'q" : "Ro'yxat bo'sh"}
+          </p>
+          <p className="muted">
+            {query
+              ? "Boshqa so'z bilan qidirib ko'ring"
+              : tab === "fav"
+                ? "Bosh sahifada kartadagi 🤍 ni bosing — shu yerda paydo bo'ladi"
+                : tab === "hidden"
+                  ? "Kartadagi 🚫 bosilgan ovqatlar shu yerda — ularni qaytarish mumkin"
+                  : "“+ Qo'shish” bilan birinchi ovqatni qo'shing"}
+          </p>
+        </div>
+      )}
 
       <ul className="list">
         {filtered.map((d) => {
           const cat = categoryOf(d.category);
           const season = d.season !== "hamma" ? seasonOf(d.season) : null;
           return (
-            <li key={d.id}>
+            <li key={d.id} className={`dish-row${d.isHidden ? " is-hidden" : ""}`}>
               <button className="row row-btn" onClick={() => openEdit(d)}>
                 <span className="row-emoji" aria-hidden>
                   {cat?.emoji}
@@ -160,10 +228,21 @@ export default function DishManager() {
                     ⏱ {d.cookTime} daq · {d.meals.map((m) => MEAL_SHORT[m]).join(", ")}
                   </span>
                 </span>
-                <span className="chev muted" aria-hidden>
-                  ›
-                </span>
               </button>
+              {d.isHidden ? (
+                <button className="mini-btn" onClick={() => patch(d, { isHidden: false })}>
+                  Qaytarish
+                </button>
+              ) : (
+                <button
+                  className="icon-btn"
+                  aria-pressed={d.isFavorite}
+                  aria-label={d.isFavorite ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"}
+                  onClick={() => patch(d, { isFavorite: !d.isFavorite })}
+                >
+                  {d.isFavorite ? "❤️" : "🤍"}
+                </button>
+              )}
             </li>
           );
         })}
@@ -204,11 +283,7 @@ export default function DishManager() {
             <p className="label">Mahal (bir nechta bo&apos;lishi mumkin)</p>
             <div className="chips">
               {MEALS.map((m) => (
-                <Chip
-                  key={m.key}
-                  active={form.meals.includes(m.key)}
-                  onClick={() => setForm({ ...form, meals: toggle(form.meals, m.key) })}
-                >
+                <Chip key={m.key} active={form.meals.includes(m.key)} onClick={() => setForm({ ...form, meals: toggle(form.meals, m.key) })}>
                   {m.emoji} {m.label}
                 </Chip>
               ))}
@@ -249,6 +324,16 @@ export default function DishManager() {
                   {i.emoji} {i.name}
                 </Chip>
               ))}
+            </div>
+
+            <p className="label">Belgilar</p>
+            <div className="chips">
+              <Chip active={form.isFavorite} onClick={() => setForm({ ...form, isFavorite: !form.isFavorite, isHidden: false })}>
+                ❤️ Sevimli
+              </Chip>
+              <Chip active={form.isHidden} onClick={() => setForm({ ...form, isHidden: !form.isHidden, isFavorite: false })}>
+                🚫 Yoqmaydi (chiqmasin)
+              </Chip>
             </div>
 
             {error && <p className="error">{error}</p>}
