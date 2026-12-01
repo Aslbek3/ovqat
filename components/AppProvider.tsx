@@ -104,14 +104,9 @@ export default function AppProvider({ children }: { children: React.ReactNode })
   );
 }
 
+/** Bot nomi build vaqtida kiritiladi (next.config.ts) — shuning uchun ochiq API kerak emas: initData'siz hamma API 401 qaytaradi */
 function OutsideTelegram() {
-  const [bot, setBot] = useState<string | null>(null);
-  useEffect(() => {
-    fetch("/api/config")
-      .then((r) => r.json())
-      .then((c: { botUsername?: string }) => setBot(c.botUsername || null))
-      .catch(() => {});
-  }, []);
+  const bot = process.env.NEXT_PUBLIC_BOT_USERNAME || null;
   return (
     <div className="page outside">
       <div className="empty-state">

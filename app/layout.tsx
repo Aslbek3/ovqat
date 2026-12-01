@@ -9,6 +9,7 @@ import BottomNav from "@/components/BottomNav";
 export const metadata: Metadata = {
   title: "Ovqat tanla",
   description: "Oila bilan bugun nima pishirishni hal qiling",
+  robots: { index: false, follow: false, nocache: true },
 };
 
 export const viewport: Viewport = {

@@ -10,6 +10,7 @@
     "db:seed": "tsx prisma/seed.ts",
     "setup": "prisma migrate deploy && tsx prisma/seed.ts",
     "webhook": "node --env-file=.env scripts/set-webhook.mjs",
+    "backup": "bash scripts/backup-db.sh",
     "typecheck": "tsc --noEmit",
     "test": "tsx --test \"tests/**/*.test.ts\"",
     "test:api": "node --env-file=.env tests/api.smoke.mjs"

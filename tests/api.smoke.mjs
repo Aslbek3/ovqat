@@ -66,7 +66,11 @@ try {
     if (r.status !== 401) ok(false, `${p} ochiq turibdi (${r.status})`);
   }
   ok(true, "barcha API'lar initData'siz yopiq");
-  ok((await fetch(`${B}/api/config`)).status === 200, "/api/config ochiq (faqat bot nomi)");
+  ok((await fetch(`${B}/api/config`)).status === 404, "ochiq /api/config endi yo'q (bot nomi build vaqtida kiritiladi)");
+  const robots = await (await fetch(`${B}/robots.txt`)).text();
+  ok(/Disallow:\s*\//.test(robots), "robots.txt: Disallow: /");
+  const home = await (await fetch(B)).text();
+  ok(/<meta name="robots" content="noindex/.test(home), "sahifada noindex meta teg bor");
 
   // --- Oila ---
   ok((await dilnoza("/api/me")).data.group === null, "yangi foydalanuvchining oilasi yo'q");

@@ -29,8 +29,7 @@ npm run test:api                 # ishlab turgan serverga qarshi smoke (initData
 npm run webhook                  # webhook + menyu tugmasi + /start buyrug'ini o'rnatish
 ./deploy.sh [--no-webhook]       # VPS: pull → zaxira → npm ci → migratsiya+seed → build → PM2 → webhook
 ```
-VPS talabi: **Node 20.9+** (deploy.sh tekshiradi). 2026-12-01 holatida VPS'da Node v12 — avval yangilash kerak,
-boshqa loyihalarga ta'sirini tekshirib.
+VPS talabi: **Node 20.9+** (deploy.sh tekshiradi). VPS tizim Node'i v12 — unga TEGILMAYDI; ilova nvm'dagi Node 22 bilan ishlaydi (pastdagi "VPS" bo'limi).
 
 ## Avtorizatsiya va rollar
 - Har API so'rov `X-Telegram-Init-Data` sarlavhasi bilan keladi; server `lib/auth.ts` da HMAC (BOT_TOKEN) bilan
@@ -102,9 +101,25 @@ Og'irlik (`WEIGHTS`): uzoq qilinmagan, mavsum (bloklamaydi), kecha suyuq→quyuq
 - UI'ni tekshirish: production build'ni soxta Telegram muhitida (imzolangan initData, telegram.org skriptini to'sib) oching;
   `next dev` birinchi so'rovda sekin kompilyatsiya qiladi.
 
+## VPS (production)
+- **Domen:** https://bugunovqat.duckdns.org → nginx (`/etc/nginx/sites-enabled/ovqat-tanla`, HTTPS certbot) → `127.0.0.1:3220`
+- **Papka:** `/root/projects/ovqat-tanla/` (repo `Aslbek3/ovqat`, branch main). Baza: `prisma/ovqat.db`. `.env` (600) — BOT_TOKEN va SUPERADMIN_TELEGRAM_ID ni egasi o'zi yozadi.
+- **Node:** `/root/.nvm/versions/node/v22.23.1/bin/node` (nvm, default alias YO'Q — tizim Node'i v12 o'zgarmagan). `ecosystem.config.js` shu yo'lni `interpreter` qilib beradi (`NODE_BIN` bilan almashtiriladi).
+- **PM2:** root daemonida `ovqat-tanla` (port 3220, faqat 127.0.0.1). Boshqa PM2 jarayonlari (`rootweb`, `savol-bot`), boshqa nginx saytlari va tizim Node'iga TEGMA.
+- **Deploy:** `cd /root/projects/ovqat-tanla && ./deploy.sh` (git pull → zaxira → npm ci → migrate → seed → build → pm2 reload → webhook; `--no-webhook` bilan webhook'siz).
+  Seed mavjud katalogni qayta yozmaydi (narx, vaqt, retseptlar saqlanadi).
+- **Qiymatlar o'zgarsa:** `.env` ni tahrirlab → `pm2 restart ovqat-tanla --update-env`, so'ng `npm run webhook` (webhook + menyu tugmasi + buyruqlar ro'yxati).
+  `BOT_USERNAME` build vaqtida kiritiladi (`NEXT_PUBLIC_BOT_USERNAME`) — o'zgarsa `./deploy.sh` (qayta build) kerak.
+- **Zaxira:** cron har kuni 03:30 → `scripts/backup-db.sh` → `/root/backups/ovqat-tanla/ovqat-YYYY-MM-DD.db` (oxirgi 7 ta; `sqlite3 .backup` + integrity_check). deploy.sh ham migratsiyadan oldin `backups/` ga nusxa oladi.
+- **Tekshiruv:** brauzerda domen faqat "Bu ilova Telegram ichida ishlaydi" + botga havola; initData'siz hamma API 401; `robots.txt` Disallow: /, noindex meta va `X-Robots-Tag`.
+- Server haqida umumiy ma'lumot: `/root/vps/vps_holati.md` (server qoidasi: yangi loyiha odatda `/srv/<user>/` ga qo'yiladi — bu loyiha egasining aniq ko'rsatmasi bilan `/root/projects/` da, root PM2 ostida).
+
 ## Holat
 - [x] 1–3-bosqich: random, filtrlar, tarix, retseptlar, pishirish rejimi
 - [x] 4-bosqich: Mini App, oila, rollar, bot, bozorlik, haftalik menyu, statistika
 - [x] 5-bosqich: chat buyruqlari, uydagi mahsulotlar, bosh sahifa qidiruvi, narx darajasi, initData bo'yicha aniqlash
-- [ ] VPS: Node 20.9+, loyiha papkasi, `.env`, nginx + HTTPS (bugunovqat.duckdns.org), `./deploy.sh`
+- [x] VPS: Node 22 (nvm), `/root/projects/ovqat-tanla`, PM2, nginx + HTTPS (bugunovqat.duckdns.org), kunlik zaxira
+- [ ] `.env` da BOT_TOKEN va SUPERADMIN_TELEGRAM_ID (egasi yozadi), so'ng `pm2 restart ovqat-tanla --update-env` va `npm run webhook`
 - [ ] Telefonda qo'lda tekshirish (Wake Lock, taymer ovozi, haptic, swipe, requestWriteAccess, ulashish oynasi)
+
+@OXIRGI-ISH.md
