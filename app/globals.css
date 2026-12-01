@@ -791,7 +791,6 @@ a {
   font-weight: 700;
   color: var(--c-hint);
   padding-left: 4px;
-  text-transform: capitalize;
 }
 .empty-state {
   display: flex;

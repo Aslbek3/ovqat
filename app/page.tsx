@@ -1,5 +1,5 @@
-import Picker from "@/components/Picker";
+import Home from "@/components/Home";
 
-export default function Home() {
-  return <Picker />;
+export default function HomePage() {
+  return <Home />;
 }
