@@ -35,6 +35,7 @@ model Group {
   dishStates GroupDishState[]
   recipeItems RecipeIngredient[]
   recipeSteps RecipeStep[]
+  pantry     PantryItem[]
 }
 
 model Member {
@@ -85,6 +86,8 @@ model Dish {
   legacyVerified Boolean          @default(false) @map("isVerified")
   /// Retsept necha kishilik (miqdorlar shunga nisbatan yozilgan)
   servings     Int                @default(4)
+  /// Narx darajasi: 1 arzon, 2 o'rtacha, 3 qimmat
+  priceLevel   Int                @default(2)
   /// Filtrlar uchun umumiy masalliq teglari ("Uyda nima bor?")
   ingredients  Ingredient[]
   /// Retsept: aniq masalliqlar va qadamlar
@@ -109,6 +112,7 @@ model Ingredient {
   /// Chip'lar tartibi
   sort   Int    @default(0)
   dishes Dish[]
+  pantry PantryItem[]
 }
 
 /// Retsept masalliqi: nomi + miqdori + birligi (dish.servings kishilik asosda).
@@ -261,4 +265,15 @@ model History {
 
   @@index([cookedAt])
   @@index([groupId, cookedAt])
+}
+
+/// Uydagi mahsulotlar (oila uchun umumiy, saqlanadigan): "Uyda nima bor?" chiplari shundan boshlanadi
+model PantryItem {
+  id           Int        @id @default(autoincrement())
+  groupId      Int
+  group        Group      @relation(fields: [groupId], references: [id], onDelete: Cascade)
+  ingredientId Int
+  ingredient   Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, ingredientId])
 }

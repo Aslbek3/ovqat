@@ -135,7 +135,7 @@ describe("rol ruxsatlari (serverda)", () => {
     await rejects403(shopping.addShoppingManual(memberA, { name: "Non", amount: 1, unit: "dona" }));
     await rejects403(shopping.clearBought(memberA));
     await rejects403(shopping.removeShoppingItems(memberA, [1]));
-    await rejects403(pick.pickDish(memberA, { meals: [], categories: [], maxTime: null, have: [], light: false, meat: null, ignoreRecent: false, exclude: [] }));
+    await rejects403(pick.pickDish(memberA, { meals: [], categories: [], maxTime: null, have: [], light: false, cheap: false, meat: null, ignoreRecent: false, exclude: [] }));
     await rejects403(pick.generateWeekMenu(memberA, "kechki"));
   });
 

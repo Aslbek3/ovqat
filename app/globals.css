@@ -432,23 +432,23 @@ a {
 /* Tez filtrlar — 4 ta plitka, hammasi bir qatorga sig'adi */
 .quick-row {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(5, 1fr);
   gap: 8px;
 }
 .chip.quick {
   min-height: 64px;
-  padding: 6px 4px;
+  padding: 6px 2px;
   border-radius: 16px;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   gap: 2px;
-  font-size: 13px;
+  font-size: 11.5px;
   font-weight: 650;
 }
 .q-ico {
-  font-size: 22px;
+  font-size: 20px;
   line-height: 1;
 }
 

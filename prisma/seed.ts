@@ -4,6 +4,7 @@
 import { PrismaClient } from "@prisma/client";
 import { DISHES, INGREDIENTS } from "./seed-data";
 import { RECIPES, parseSeedRecipe } from "./recipes";
+import { priceFor } from "./prices";
 
 const prisma = new PrismaClient();
 
@@ -31,6 +32,7 @@ async function main() {
       forBreakfast: meals.includes("n"),
       forLunch: meals.includes("t"),
       forDinner: meals.includes("k"),
+      priceLevel: priceFor(name, ings.split(",").map((s) => s.trim())),
     };
     // Katalog taomi: groupId = null (compound unique'da null ishlamaydi — findFirst)
     const existing = await prisma.dish.findFirst({ where: { name, groupId: null } });

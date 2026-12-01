@@ -124,6 +124,21 @@ try {
   const back = (await dilnoza(`/api/recipes/${dish.id}`, "DELETE")).data;
   ok(!back.isOverride && back.steps.length === base.steps.length, "asl retseptga qaytarildi");
 
+  // --- Narx darajasi va uydagi mahsulotlar ---
+  ok(dishes.every((d) => [1, 2, 3].includes(d.priceLevel) && d.servings > 0), "har taomda narx darajasi va kishi soni bor");
+  ok(dishes.filter((d) => d.priceLevel === 1).length >= 20, "arzon taomlar bor");
+  const cheap = (await dilnoza("/api/pick", "POST", { cheap: true })).data.dish;
+  ok(cheap?.priceLevel === 1, `💰 Arzon filtri: ${cheap?.name}`);
+  const ingredients = (await dilnoza("/api/ingredients")).data;
+  const gosht = ingredients.find((i) => i.name === "go'sht").id;
+  ok((await sardor("/api/pantry", "PUT", { ids: [gosht] })).status === 403, "a'zo uydagi ro'yxatni o'zgartira olmaydi → 403");
+  ok((await dilnoza("/api/pantry", "PUT", { ids: [gosht] })).data[0] === gosht, "oshpaz uydagi ro'yxatni saqladi");
+  ok((await sardor("/api/pantry")).data[0] === gosht, "a'zo ro'yxatni ko'radi");
+  const shop2 = (await dilnoza("/api/shopping", "POST", { name: "Guruch", amount: 500, unit: "g" })).data;
+  await sardor("/api/shopping", "PATCH", { ids: shop2.find((i) => i.name === "Guruch").ids, bought: true });
+  ok((await dilnoza("/api/pantry")).data.length === 2, "«Olindi» — guruch uydagi ro'yxatga avtomatik qo'shildi");
+  ok((await dilnoza("/api/pantry/consume", "POST", { dishId: dish.id })).data.removed >= 1, "ovqat masalliqlari ro'yxatdan olib tashlandi");
+
   // --- Boshqa oila ichkarini ko'ra olmaydi ---
   ok((await outsider("/api/plans")).status === 403, "boshqa foydalanuvchi oila rejasini ko'ra olmaydi → 403");
   const other = await outsider("/api/groups", "POST", { name: "Begonalar" });

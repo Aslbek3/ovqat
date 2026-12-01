@@ -5,14 +5,14 @@ import Chip, { toggle } from "./Chip";
 import RecipeEditor, { fromEditRecipe, toEditRecipe, type EditRecipe } from "./RecipeEditor";
 import { ListSkeleton, Skel } from "./Skeleton";
 import { useApp } from "./AppProvider";
-import { CATEGORIES, MEALS, SEASONS, categoryOf, seasonOf, type DishDTO, type IngredientDTO, type RecipeDTO } from "@/lib/constants";
+import { CATEGORIES, MEALS, PRICES, SEASONS, categoryOf, seasonOf, type DishDTO, type IngredientDTO, type RecipeDTO } from "@/lib/constants";
 import { api, normalize } from "@/lib/client";
 import { bindTgBackButton, confirmDialog, hapticImpact, hapticNotify } from "@/lib/telegram";
 
-type Form = { id: number | null; name: string; category: string; meals: string[]; cookTime: string; season: string; ingredientIds: number[]; isVerified: boolean; hasOverride: boolean };
+type Form = { id: number | null; name: string; category: string; meals: string[]; cookTime: string; season: string; ingredientIds: number[]; priceLevel: number; isVerified: boolean; hasOverride: boolean };
 type Tab = "all" | "fav" | "hidden";
 
-const NEW_FORM: Form = { id: null, name: "", category: "", meals: [], cookTime: "30", season: "hamma", ingredientIds: [], isVerified: false, hasOverride: false };
+const NEW_FORM: Form = { id: null, name: "", category: "", meals: [], cookTime: "30", season: "hamma", ingredientIds: [], priceLevel: 2, isVerified: false, hasOverride: false };
 const MEAL_SHORT: Record<string, string> = { nonushta: "Nonushta", tushlik: "Tushlik", kechki: "Kechki" };
 
 /**
@@ -83,7 +83,7 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
     setBaseEditable(catalog || d.isOwn);
     setRecipe(null);
     api<RecipeDTO>(`/api/recipes/${d.id}${q}`).then((r) => setRecipe(toEditRecipe(r))).catch((e: Error) => setError(e.message));
-    setForm({ id: d.id, name: d.name, category: d.category, meals: [...d.meals], cookTime: String(d.cookTime), season: d.season, ingredientIds: d.ingredients.map((i) => i.id), isVerified: d.isVerified, hasOverride: d.hasOverride });
+    setForm({ id: d.id, name: d.name, category: d.category, meals: [...d.meals], cookTime: String(d.cookTime), season: d.season, ingredientIds: d.ingredients.map((i) => i.id), priceLevel: d.priceLevel, isVerified: d.isVerified, hasOverride: d.hasOverride });
   };
 
   const save = async (e: React.FormEvent) => {
@@ -94,7 +94,7 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
     try {
       let dish: DishDTO | undefined = dishes?.find((d) => d.id === form.id);
       if (baseEditable) {
-        const body = { name: form.name, category: form.category, meals: form.meals, cookTime: Number(form.cookTime), season: form.season, ingredientIds: form.ingredientIds };
+        const body = { name: form.name, category: form.category, meals: form.meals, cookTime: Number(form.cookTime), season: form.season, ingredientIds: form.ingredientIds, priceLevel: form.priceLevel };
         dish = form.id ? await api<DishDTO>(`/api/dishes/${form.id}${q}`, { method: "PUT", body }) : await api<DishDTO>(`/api/dishes${q}`, { method: "POST", body });
       }
       if (!dish) throw new Error("Ovqat topilmadi");
@@ -279,6 +279,10 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
                 <p className="label">Mavsum</p>
                 <div className="chips">
                   {SEASONS.map((s) => <Chip key={s.key} active={form.season === s.key} onClick={() => setForm({ ...form, season: s.key })}>{s.emoji} {s.label}</Chip>)}
+                </div>
+                <p className="label">Narx darajasi</p>
+                <div className="chips">
+                  {PRICES.map((p) => <Chip key={p.level} active={form.priceLevel === p.level} onClick={() => setForm({ ...form, priceLevel: p.level })}>{p.emoji} {p.label}</Chip>)}
                 </div>
                 <p className="label">Asosiy masalliqlar</p>
                 <div className="chips">

@@ -20,6 +20,15 @@ export const SEASONS = [
 ] as const;
 
 export const TIME_OPTIONS = [15, 30, 60, 90] as const;
+
+/** Narx darajasi: 1 arzon, 2 o'rtacha, 3 qimmat */
+export const PRICES = [
+  { level: 1, label: "Arzon", emoji: "💰" },
+  { level: 2, label: "O'rtacha", emoji: "💰💰" },
+  { level: 3, label: "Qimmat", emoji: "💰💰💰" },
+] as const;
+export type PriceLevel = 1 | 2 | 3;
+export const priceOf = (level: number) => PRICES.find((p) => p.level === level) ?? PRICES[1];
 /** ⚡ Tez filtri */
 export const QUICK_TIME = 30;
 
@@ -69,6 +78,10 @@ export type DishDTO = {
   isOwn: boolean;
   /** Katalog taomining retsepti shu oila uchun o'zgartirilgan */
   hasOverride: boolean;
+  /** Retsept necha kishilik */
+  servings: number;
+  /** 1 arzon, 2 o'rtacha, 3 qimmat */
+  priceLevel: PriceLevel;
   ingredients: IngredientDTO[];
 };
 

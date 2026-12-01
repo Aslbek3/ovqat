@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useRef } from "react";
 
-export type ToastData = { id: number; text: string; onUndo?: () => void };
+export type ToastData = { id: number; text: string; onUndo?: () => void; /** Tugma yozuvi (standart: "Bekor qilish") */ actionLabel?: string };
 
 export const TOAST_MS = 5000;
 
@@ -26,7 +26,7 @@ export default function Toast({ toast, onClose }: { toast: ToastData; onClose: (
             close.current();
           }}
         >
-          Bekor qilish
+          {toast.actionLabel ?? "Bekor qilish"}
         </button>
       )}
       <span className="toast-bar" style={{ animationDuration: `${TOAST_MS}ms` }} aria-hidden />

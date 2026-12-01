@@ -50,7 +50,8 @@ declare global {
 export function getTg(): TgWebApp | null {
   if (typeof window === "undefined") return null;
   const tg = window.Telegram?.WebApp;
-  if (!tg || !tg.platform || tg.platform === "unknown") return null;
+  // Telegram ichida ekanini PLATFORMA bo'yicha emas, initData bo'yicha aniqlaymiz (telefon, Desktop, Web)
+  if (!tg || typeof tg.initData !== "string" || tg.initData.length === 0) return null;
   return tg;
 }
 

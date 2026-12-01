@@ -39,10 +39,16 @@ export async function buildContext(groupId: number, now = new Date()): Promise<P
   return { now, season: currentSeason(now), lastCooked, yesterdayCategories, memberCount, favCounts, dislikers, wished };
 }
 
-export async function pickDish(actor: Actor, req: PickRequest): Promise<PickResponse> {
-  assertCan(actor, "pick");
+/** Tanlash — a'zo ham ko'ra oladi (botdagi /ovqat); rejaga qo'shish alohida ruxsat bilan */
+export async function pickDishFor(actor: Actor, req: PickRequest): Promise<PickResponse> {
   const [all, ctx] = await Promise.all([listDishes(actor), buildContext(actor.groupId)]);
   return choose(all, req, ctx);
+}
+
+/** Tanlash ekrani — faqat oshpaz */
+export async function pickDish(actor: Actor, req: PickRequest): Promise<PickResponse> {
+  assertCan(actor, "pick");
+  return pickDishFor(actor, req);
 }
 
 /** 7 kunlik menyu (oshpaz uchun): hafta ichida takrorlanmaydi */
@@ -51,6 +57,6 @@ export async function generateWeekMenu(actor: Actor, meal: string, start?: strin
   const first = start && /^\d{4}-\d{2}-\d{2}$/.test(start) ? start : dayKey(new Date());
   const days = Array.from({ length: 7 }, (_, i) => addDays(first, i));
   const [all, ctx] = await Promise.all([listDishes(actor), buildContext(actor.groupId)]);
-  const req: PickRequest = { meals: [meal], categories: [], maxTime: null, have: [], light: false, meat: null, ignoreRecent: false, exclude: [] };
+  const req: PickRequest = { meals: [meal], categories: [], maxTime: null, have: [], light: false, cheap: false, meat: null, ignoreRecent: false, exclude: [] };
   return generateWeek(all, req, ctx, days);
 }

@@ -7,6 +7,7 @@ import { mergeShopping } from "../shopping";
 import type { ShopItemDTO, WishDTO } from "../types";
 import type { CategoryKey } from "../constants";
 import { visibleDish } from "./dishes";
+import { addFromBought } from "./pantry";
 
 export async function getShopping(actor: Actor): Promise<ShopItemDTO[]> {
   const rows = await prisma.shoppingItem.findMany({
@@ -45,6 +46,8 @@ export async function markBought(actor: Actor, ids: unknown, bought: unknown) {
     where: { id: { in: list }, groupId: actor.groupId },
     data: value ? { bought: true, boughtById: actor.memberId, boughtAt: new Date() } : { bought: false, boughtById: null, boughtAt: null },
   });
+  // Olingan masalliq uydagi mahsulotlar ro'yxatiga ham tushadi
+  if (value) await addFromBought(actor.groupId, list);
 }
 
 export async function clearBought(actor: Actor) {

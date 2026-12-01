@@ -147,3 +147,58 @@ describe("4-bosqich migratsiyasi (guruhlar, a'zolar, rejalar)", () => {
     db.close();
   });
 });
+describe("5-bosqich migratsiyasi (narx darajasi, uydagi mahsulotlar)", () => {
+  let m: ReturnType<typeof makeDb>;
+  before(() => {
+    m = makeDb(named("pantry_price"), (db) => {
+      const now = new Date("2026-12-01T10:00:00Z").getTime();
+      db.exec(`
+        INSERT INTO "Group" (id, name, type, code) VALUES (1, 'Karimovlar', 'oila', 'ABC234');
+        INSERT INTO Member (id, groupId, telegramId, name, isOwner, role, notify) VALUES (1, 1, '101', 'Dilnoza', 1, 'oshpaz', 'all'), (2, 1, '102', 'Sardor', 0, 'azo', 'today');
+        INSERT INTO Ingredient (id, name, emoji, sort) VALUES (1, 'go''sht', '🥩', 0), (2, 'guruch', '🍚', 1);
+        INSERT INTO Dish (id, name, groupId, category, cookTime, season, forLunch, forDinner, isFavorite, isHidden, servings, isVerified, createdAt, updatedAt) VALUES
+          (1, 'Osh (palov)', NULL, 'quyuq', 120, 'hamma', 1, 1, 1, 0, 4, 1, ${now}, ${now}),
+          (2, 'Buvimning oshi', 1, 'quyuq', 90, 'hamma', 1, 0, 0, 0, 6, 0, ${now}, ${now});
+        INSERT INTO _DishToIngredient (A, B) VALUES (1, 1), (1, 2);
+        INSERT INTO RecipeIngredient (id, dishId, groupId, position, name, amount, unit) VALUES (1, 1, NULL, 0, 'Guruch', 600, 'g'), (2, 1, 1, 0, 'Guruch', 900, 'g');
+        INSERT INTO MemberDishPref (memberId, dishId, isFavorite, isHidden) VALUES (1, 1, 1, 0), (2, 1, 0, 1);
+        INSERT INTO GroupDishState (groupId, dishId, isVerified, servings) VALUES (1, 1, 1, 6);
+        INSERT INTO Plan (id, groupId, date, meal, dishId, dishName, setById, cookId, people, status, createdAt, updatedAt) VALUES (1, 1, '2026-12-02', 'kechki', 1, 'Osh (palov)', 1, 1, 3, 'rejada', ${now}, ${now});
+        INSERT INTO PlanVote (planId, memberId, value) VALUES (1, 2, 1);
+        INSERT INTO Wish (groupId, dishId, memberId, createdAt) VALUES (1, 1, 2, ${now});
+        INSERT INTO ShoppingItem (groupId, planId, name, amount, unit, bought, createdAt) VALUES (1, 1, 'Guruch', 600, 'g', 0, ${now});
+        INSERT INTO History (id, dishId, dishName, cookedAt, groupId, memberId) VALUES (1, 1, 'Osh (palov)', ${now}, 1, 1);
+      `);
+    });
+  });
+  after(() => m.cleanup());
+
+  test("oilalar, a'zolar, rejalar, ovozlar, so'rovlar, bozorlik va tarix saqlangan", () => {
+    const count = (t: string) => rows(m.file, `SELECT COUNT(*) AS n FROM "${t}"`)[0].n;
+    assert.deepEqual(["Group", "Member", "Plan", "PlanVote", "Wish", "ShoppingItem", "History", "MemberDishPref", "GroupDishState"].map(count), [1, 2, 1, 1, 1, 1, 1, 2, 1]);
+    assert.deepEqual(rows(m.file, "SELECT name, role, notify FROM Member ORDER BY id"), [
+      { name: "Dilnoza", role: "oshpaz", notify: "all" },
+      { name: "Sardor", role: "azo", notify: "today" },
+    ]);
+  });
+
+  test("taomlar saqlangan; narx darajasi «o'rtacha» (2) standart; oilaning o'z taomi va retsept override'i joyida", () => {
+    assert.deepEqual(rows(m.file, "SELECT id, name, groupId, isFavorite, isVerified, servings, priceLevel FROM Dish ORDER BY id"), [
+      { id: 1, name: "Osh (palov)", groupId: null, isFavorite: 1, isVerified: 1, servings: 4, priceLevel: 2 },
+      { id: 2, name: "Buvimning oshi", groupId: 1, isFavorite: 0, isVerified: 0, servings: 6, priceLevel: 2 },
+    ]);
+    assert.deepEqual(rows(m.file, "SELECT groupId, amount FROM RecipeIngredient ORDER BY id"), [{ groupId: null, amount: 600 }, { groupId: 1, amount: 900 }]);
+    assert.deepEqual(rows(m.file, "SELECT A, B FROM _DishToIngredient ORDER BY B"), [{ A: 1, B: 1 }, { A: 1, B: 2 }]);
+  });
+
+  test("PantryItem jadvali ishlaydi: takrorlanmaydi, oila o'chsa o'chadi", () => {
+    const db = new DatabaseSync(m.file);
+    assert.deepEqual(db.prepare("PRAGMA foreign_key_check").all(), []);
+    db.exec("PRAGMA foreign_keys = ON");
+    db.exec(`INSERT INTO PantryItem (groupId, ingredientId) VALUES (1, 1), (1, 2)`);
+    assert.throws(() => db.exec(`INSERT INTO PantryItem (groupId, ingredientId) VALUES (1, 1)`), /UNIQUE/);
+    db.exec(`DELETE FROM "Group" WHERE id = 1`);
+    assert.equal(db.prepare("SELECT COUNT(*) AS n FROM PantryItem").get()?.n, 0);
+    db.close();
+  });
+});

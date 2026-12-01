@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CookMode from "./CookMode";
+import PlanSheet from "./PlanSheet";
 import { useApp } from "./AppProvider";
 import { RecipeSkeleton } from "./Skeleton";
 import { categoryOf, type RecipeDTO } from "@/lib/constants";
@@ -20,6 +21,8 @@ export default function RecipeView({ id }: { id: number }) {
   const [people, setPeople] = useState(DEFAULT_PEOPLE);
   const [checked, setChecked] = useState<Set<number>>(new Set());
   const [cooking, setCooking] = useState(false);
+  const [planning, setPlanning] = useState(false);
+  const [plannedMsg, setPlannedMsg] = useState("");
 
   useEffect(() => {
     api<RecipeDTO>(`/api/recipes/${id}`)
@@ -83,6 +86,11 @@ export default function RecipeView({ id }: { id: number }) {
         </div>
       </header>
 
+      {plannedMsg && (
+        <p className="notice">
+          <span>{plannedMsg}</span>
+        </p>
+      )}
       {data.isOverride && <p className="muted small">✏️ Bu retsept oilangiz uchun o'zgartirilgan</p>}
       {hasRecipe && (
         <div className="verify-row">
@@ -197,6 +205,11 @@ export default function RecipeView({ id }: { id: number }) {
           )}
 
           <div className="recipe-actions">
+            {isCook && (
+              <button className="btn btn-soft" onClick={() => setPlanning(true)}>
+                📅 Rejaga qo&apos;shish
+              </button>
+            )}
             {data.steps.length > 0 && (
               <button
                 className="btn btn-primary btn-xxl"
@@ -215,6 +228,16 @@ export default function RecipeView({ id }: { id: number }) {
         </>
       )}
 
+      {planning && (
+        <PlanSheet
+          dish={dish}
+          onClose={() => setPlanning(false)}
+          onSaved={(r) => {
+            setPlanning(false);
+            setPlannedMsg(`✅ ${r.plan.dishName} rejaga qo'shildi`);
+          }}
+        />
+      )}
       {cooking && <CookMode name={dish.name} steps={data.steps} onClose={() => setCooking(false)} />}
     </div>
   );

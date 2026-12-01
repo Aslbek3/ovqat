@@ -35,7 +35,8 @@ boshqa loyihalarga ta'sirini tekshirib.
 ## Avtorizatsiya va rollar
 - Har API so'rov `X-Telegram-Init-Data` sarlavhasi bilan keladi; server `lib/auth.ts` da HMAC (BOT_TOKEN) bilan
   tekshiradi, `auth_date` ≤ 24 soat. Foydalanuvchi = Telegram ID. Faqat `NODE_ENV=development` da `X-Dev-User: id|ism`.
-- Tashqarida (initData yo'q): "Bu ilova Telegram ichida ishlaydi" + botga o'tish tugmasi.
+- Telegram ichida ekanini PLATFORMA bo'yicha emas, `initData` bo'yicha aniqlaymiz (`getTg()` — telefon, Desktop, Web).
+  Tashqarida (initData yo'q): "Bu ilova Telegram ichida ishlaydi" + botga o'tish tugmasi.
 - Rollar (`lib/access.ts`, ruxsatlar SERVISLAR ichida `assertCan`): **owner** (a'zolar, kod, nom), **oshpaz**
   (reja, "tayyor", taom/retsept, bozorlik boshqarish, haftalik menyu, random), **a'zo** (ko'rish, 👍/👎, "xohlayman",
   ❤️/🚫, "olindi"). **SUPERADMIN** faqat umumiy katalogni (`?scope=catalog`) tahrirlaydi, hech bir oila ichini ko'rmaydi.
@@ -71,6 +72,11 @@ tests/                  *.test.ts (unit, vaqtinchalik DB) + api.smoke.mjs + help
 - `Plan` (guruh+sana+mahal noyob; status rejada|tayyor) va `History` (haqiqatan pishirilgan) alohida;
   "Ovqat tayyor" → History + shu rejaning olinmagan bozorlik qatorlari o'chadi + "xohlayman" bajariladi.
 - `PlanVote`, `Wish`, `ShoppingItem` (ko'rsatishda `mergeShopping` birlashtiradi; suv tushmaydi).
+- `Dish.priceLevel` (1 arzon, 2 o'rtacha, 3 qimmat; seed qoidasi `prisma/prices.ts`: go'sht/baliq → 3, tovuq/kolbasa/pishloq/zamburug'/tvorog → 2, qolgani 1, go'sht oz bo'lganlar → 2).
+  Kartada "👥 4 kishi · 💰 Arzon", tez filtr "💰 Arzon" (`cheap`), taom formasida tahrirlanadi.
+- `PantryItem` — OILA uchun umumiy, saqlanadigan "uydagi mahsulotlar" (ingredient teglari). "Uyda nima bor?" chiplari shundan boshlanadi
+  (kunlik sessiyaga bog'liq emas; "✕" faqat shu tanlov uchun o'chiradi). Bozorlikda "Olindi" → `lib/pantry.ts` `tagsForItem` mos teglarni
+  avtomatik qo'shadi; "Ovqat tayyor" javobida `pantryOverlap` → oshpazga bitta tugma (`/api/pantry/consume`), majburiy emas.
 
 ## Random mantig'i (`lib/pick-core.ts`)
 Qattiq filtrlar: yarmidan ko'pi yemaydigan ovqat chiqmaydi; mahal, tur, vaqt, ⚡Tez, 🥗Yengil, 🥩/🌱, "Uyda nima bor?"
@@ -82,6 +88,10 @@ Og'irlik (`WEIGHTS`): uzoq qilinmagan, mavsum (bloklamaydi), kecha suyuq→quyuq
 - Webhook `X-Telegram-Bot-Api-Secret-Token` = `WEBHOOK_SECRET` bilan tekshiriladi (aks holda 403), har doim 200 qaytaradi.
 - Xabarlar: reja (faqat bugun/ertaga, inline 👍/👎 + Ochish), "Ovqat tayyor", yangi "xohlayman"/a'zo (faqat oshpazlarga, notify=all).
   O'zgartirgan odamga yuborilmaydi; 22:00–07:00 yuborilmaydi; notify: all|today|off.
+- Chat buyruqlari (`lib/bot-commands.ts`, ilovani ochmasdan; oilasi bo'lmasa "Avval ilovada oila yarating" + Ochish): `/ovqat` (oila og'irliklari bilan random
+  karta; 📖 Retsept, 🔄 Boshqasi — shu xabarni tahrirlaydi, ✅ Rejaga — faqat oshpazga: mahal tanlanadi), `/bugun` (rejalar + 👍/👎),
+  `/bozorlik` (olinmaganlar tugma → "olindi"), `/qidir <so'z>` (nom/masalliq, ≤5 natija, retsept tugmasi). Callback prefikslari: `v r n p m c b`.
+  Uzun retsept qisqartiriladi, "📲 To'liq" tugmasi Mini App `/retsept/<id>` ni ochadi. `BOT_COMMANDS` ro'yxati `scripts/set-webhook.mjs` bilan bir xil bo'lishi shart (test tekshiradi).
 - Inline 👍/👎: `callback_data = v:<planId>:<1|-1>`, ovoz ilovaga yoziladi, tugmalardagi sonlar yangilanadi
   (faqat bosilgan xabar; boshqa nusxalar keyingi bosishda yangilanadi).
 
@@ -95,5 +105,6 @@ Og'irlik (`WEIGHTS`): uzoq qilinmagan, mavsum (bloklamaydi), kecha suyuq→quyuq
 ## Holat
 - [x] 1–3-bosqich: random, filtrlar, tarix, retseptlar, pishirish rejimi
 - [x] 4-bosqich: Mini App, oila, rollar, bot, bozorlik, haftalik menyu, statistika
+- [x] 5-bosqich: chat buyruqlari, uydagi mahsulotlar, bosh sahifa qidiruvi, narx darajasi, initData bo'yicha aniqlash
 - [ ] VPS: Node 20.9+, loyiha papkasi, `.env`, nginx + HTTPS (bugunovqat.duckdns.org), `./deploy.sh`
 - [ ] Telefonda qo'lda tekshirish (Wake Lock, taymer ovozi, haptic, swipe, requestWriteAccess, ulashish oynasi)

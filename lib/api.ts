@@ -1,8 +1,7 @@
 // API route yordamchilari: autentifikatsiya + a'zolik + xatolarni JSON'ga aylantirish
 import { after, connection } from "next/server";
-import { prisma } from "./db";
+import { actorForTelegramId } from "./actor";
 import { HttpError, authenticate, type TgUser } from "./auth";
-import { env } from "./env";
 import type { Actor } from "./access";
 
 type Ctx = { params: Promise<Record<string, string>> };
@@ -14,21 +13,7 @@ function errorResponse(e: unknown) {
 }
 
 export async function actorFor(user: TgUser, groupHeader?: string | null): Promise<Actor | null> {
-  const gid = Number(groupHeader);
-  const member = await prisma.member.findFirst({
-    where: { telegramId: user.id, ...(Number.isInteger(gid) && gid > 0 ? { groupId: gid } : {}) },
-    orderBy: { id: "asc" },
-  });
-  if (!member) return null;
-  return {
-    memberId: member.id,
-    groupId: member.groupId,
-    telegramId: member.telegramId,
-    name: member.name,
-    role: member.role === "oshpaz" ? "oshpaz" : "azo",
-    isOwner: member.isOwner,
-    isSuper: env.superadminId !== "" && member.telegramId === env.superadminId,
-  };
+  return actorForTelegramId(user.id, Number(groupHeader));
 }
 
 /** Faqat Telegram foydalanuvchisi kerak (hali oilasi bo'lmasligi mumkin) */

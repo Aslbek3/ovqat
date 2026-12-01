@@ -79,12 +79,12 @@ export async function createDish(actor: Actor, body: unknown, scope: Scope = "gr
   const groupId = scopeGroupId(actor, scope);
   const parsed = parseDishInput(body);
   if (!parsed.ok) throw new HttpError(400, parsed.error);
-  const { name, category, cookTime, season, meals, ingredientIds } = parsed.data;
+  const { name, category, cookTime, season, meals, ingredientIds, priceLevel } = parsed.data;
   await assertNameFree(name, groupId);
   await checkIngredientIds(ingredientIds);
   try {
     const dish = await prisma.dish.create({
-      data: { name, groupId, category, cookTime, season, ...mealFlags(meals), ingredients: { connect: ingredientIds.map((id) => ({ id })) } },
+      data: { name, groupId, category, cookTime, season, priceLevel, ...mealFlags(meals), ingredients: { connect: ingredientIds.map((id) => ({ id })) } },
       include: { ingredients: true },
     });
     return toDTO(dish, { viewerGroupId: groupId });
@@ -111,12 +111,12 @@ export async function updateDish(actor: Actor, id: number, body: unknown, scope:
   const { dish, groupId } = await editableDish(actor, id, scope);
   const parsed = parseDishInput(body);
   if (!parsed.ok) throw new HttpError(400, parsed.error);
-  const { name, category, cookTime, season, meals, ingredientIds } = parsed.data;
+  const { name, category, cookTime, season, meals, ingredientIds, priceLevel } = parsed.data;
   if (name !== dish.name) await assertNameFree(name, groupId, id);
   await checkIngredientIds(ingredientIds);
   const updated = await prisma.dish.update({
     where: { id },
-    data: { name, category, cookTime, season, ...mealFlags(meals), ingredients: { set: ingredientIds.map((x) => ({ id: x })) } },
+    data: { name, category, cookTime, season, priceLevel, ...mealFlags(meals), ingredients: { set: ingredientIds.map((x) => ({ id: x })) } },
     include: { ingredients: true },
   });
   // Tarix va reja nomlari ham yangilansin

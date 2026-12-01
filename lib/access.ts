@@ -26,9 +26,10 @@ export type Action =
   | "menu.write" // haftalik menyu
   | "members.manage" // rol berish, chiqarish, kod, nom (owner)
   | "catalog.write" // asosiy katalog (SUPERADMIN)
+  | "pantry.write" // uydagi mahsulotlar ro'yxati
   | "pick"; // tanlash ekrani (random)
 
-const COOK_ACTIONS: Action[] = ["plan.write", "ready", "dish.write", "recipe.write", "verify", "shopping.manage", "history.delete", "menu.write", "pick"];
+const COOK_ACTIONS: Action[] = ["plan.write", "ready", "dish.write", "recipe.write", "verify", "shopping.manage", "history.delete", "menu.write", "pantry.write", "pick"];
 
 export function can(actor: Pick<Actor, "role" | "isOwner" | "isSuper">, action: Action): boolean {
   if (action === "catalog.write") return actor.isSuper;

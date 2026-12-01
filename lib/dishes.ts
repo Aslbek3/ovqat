@@ -38,6 +38,8 @@ export function toDTO(d: DishWithIngs, v: DishView): DishDTO {
     isVerified: v.isVerified ?? false,
     isOwn: d.groupId !== null && d.groupId === v.viewerGroupId,
     hasOverride: v.hasOverride ?? false,
+    servings: d.servings,
+    priceLevel: (d.priceLevel === 1 || d.priceLevel === 3 ? d.priceLevel : 2) as 1 | 2 | 3,
     ingredients: [...d.ingredients]
       .sort((a, b) => a.sort - b.sort)
       .map((i) => ({ id: i.id, name: i.name, emoji: i.emoji })),
@@ -51,6 +53,7 @@ export type DishInput = {
   season: string;
   meals: string[];
   ingredientIds: number[];
+  priceLevel: 1 | 2 | 3;
 };
 
 /** Forma ma'lumotini tekshiradi. Xato bo'lsa — o'zbekcha matn qaytaradi. */
@@ -78,7 +81,10 @@ export function parseDishInput(body: unknown): { ok: true; data: DishInput } | {
     ? [...new Set(b.ingredientIds.map(Number).filter((n) => Number.isInteger(n) && n > 0))]
     : [];
 
-  return { ok: true, data: { name, category, cookTime, season, meals, ingredientIds } };
+  const priceLevel = b.priceLevel === undefined ? 2 : Number(b.priceLevel);
+  if (priceLevel !== 1 && priceLevel !== 2 && priceLevel !== 3) return { ok: false, error: "Narx darajasi noto'g'ri" };
+
+  return { ok: true, data: { name, category, cookTime, season, meals, ingredientIds, priceLevel } };
 }
 
 export function mealFlags(meals: string[]) {

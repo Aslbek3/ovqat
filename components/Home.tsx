@@ -3,6 +3,7 @@ import { useState } from "react";
 import Picker from "./Picker";
 import PlanCards, { usePlans } from "./PlanCards";
 import WishPanel from "./WishPanel";
+import HomeSearch from "./HomeSearch";
 import { useApp } from "./AppProvider";
 import { currentSeason } from "@/lib/constants";
 import { seasonBanner } from "@/lib/client";
@@ -22,6 +23,7 @@ function CookHome() {
       onPlanned={() => setKey((k) => k + 1)}
       before={
         <>
+          <HomeSearch canPlan onPlanned={() => setKey((k) => k + 1)} />
           {error && <p className="error">{error}</p>}
           {(plans === null || plans.length > 0) && <PlanCards plans={plans} canManage reload={reload} onError={setError} />}
           <WishPanel canPlan onPlanned={() => setKey((k) => k + 1)} />
@@ -42,6 +44,7 @@ function MemberHome() {
         <h1>🍽️ {me.group?.name}</h1>
         {banner && <p className="muted small">{banner}</p>}
       </header>
+      <HomeSearch canPlan={false} />
       {error && <p className="error">{error}</p>}
       <PlanCards plans={plans} canManage={false} reload={reload} onError={setError} />
       <WishPanel canPlan={false} />

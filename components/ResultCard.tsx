@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { categoryOf, seasonOf, type PickedDish } from "@/lib/constants";
+import { categoryOf, priceOf, seasonOf, type PickedDish } from "@/lib/constants";
 import { hapticImpact, hapticSelect } from "@/lib/telegram";
 
 const THRESHOLD = 90; // px — shundan ko'p surilsa harakat bajariladi
@@ -135,6 +135,8 @@ export default function ResultCard({
 
         <div className="meta">
           <span className="pill">⏱ {dish.cookTime} daq</span>
+          <span className="pill">👥 {dish.servings} kishi</span>
+          <span className="pill">💰 {priceOf(dish.priceLevel).label}</span>
           <span className="pill">{cat?.label}</span>
           {dish.season !== "hamma" && (
             <span className="pill">

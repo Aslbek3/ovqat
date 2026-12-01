@@ -7,6 +7,7 @@ import { addDays, dayKey, relativeDayLabel } from "@/lib/dates";
 import { confirmDialog, hapticImpact, hapticNotify } from "@/lib/telegram";
 import type { PlanDTO } from "@/lib/types";
 import { Skel } from "./Skeleton";
+import Toast, { type ToastData } from "./Toast";
 
 /** Bugun va ertangi rejalar. Ko'rinib turganda har 8 soniyada yangilanadi (oddiy polling). */
 export function usePlans(days = 2, refreshKey = 0) {
@@ -42,6 +43,7 @@ export default function PlanCards({
   reload: () => void;
   onError: (m: string) => void;
 }) {
+  const [toast, setToast] = useState<ToastData | null>(null);
   if (!plans)
     return (
       <div className="plan-list" aria-busy="true">
@@ -65,6 +67,26 @@ export default function PlanCards({
       hapticNotify("error");
     }
   };
+  /** "Ovqat tayyor" → shu ovqat masalliqlarini uydagi ro'yxatdan olib tashlashni taklif qilamiz (majburiy emas) */
+  const ready = async (p: PlanDTO) => {
+    hapticImpact("medium");
+    try {
+      const r = await api<PlanDTO & { pantryOverlap?: { id: number; name: string }[] }>(`/api/plans/${p.id}/ready`, { method: "POST" });
+      reload();
+      if (r.pantryOverlap?.length && p.dishId) {
+        const names = r.pantryOverlap.map((x) => x.name).join(", ");
+        setToast({
+          id: Date.now(),
+          text: `Uydan olib tashlaymi: ${names}?`,
+          actionLabel: "Olib tashlash",
+          onUndo: () => void api("/api/pantry/consume", { method: "POST", body: { dishId: p.dishId } }).catch((e: Error) => onError(e.message)),
+        });
+      }
+    } catch (e) {
+      onError((e as Error).message);
+      hapticNotify("error");
+    }
+  };
   const vote = (p: PlanDTO, value: 1 | -1) => {
     hapticImpact("light");
     return run(() => api(`/api/plans/${p.id}/vote`, { method: "POST", body: { value } }));
@@ -76,6 +98,7 @@ export default function PlanCards({
 
   return (
     <div className="plan-list">
+      {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
       {[...byDay.entries()].map(([date, list]) => (
         <section key={date} className="group">
           <h2 className="group-title">{relativeDayLabel(date)}</h2>
@@ -127,10 +150,7 @@ export default function PlanCards({
                 {canManage && p.status !== "tayyor" && (
                   <button
                     className="btn btn-primary ready-btn"
-                    onClick={() => {
-                      hapticImpact("medium");
-                      run(() => api(`/api/plans/${p.id}/ready`, { method: "POST" }));
-                    }}
+                    onClick={() => ready(p)}
                   >
                     Ovqat tayyor 🍽
                   </button>

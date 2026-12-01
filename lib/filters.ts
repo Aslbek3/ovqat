@@ -8,10 +8,11 @@ export type Filters = {
   maxTime: number | null;
   have: number[];
   light: boolean;
+  cheap: boolean;
   meat: "with" | "without" | null;
 };
 
-export const EMPTY_FILTERS: Filters = { meals: [], categories: [], maxTime: null, have: [], light: false, meat: null };
+export const EMPTY_FILTERS: Filters = { meals: [], categories: [], maxTime: null, have: [], light: false, cheap: false, meat: null };
 
 /**
  * Bir kunlik sessiya: filtrlar, "Boshqasi" bilan ko'rsatilganlar, takrorlanmaslik o'chirilganmi.
@@ -46,6 +47,7 @@ function sanitizeFilters(v: unknown): Filters | null {
     maxTime: typeof f.maxTime === "number" ? f.maxTime : null,
     have: f.have,
     light: f.light === true,
+    cheap: f.cheap === true,
     meat: f.meat === "with" || f.meat === "without" ? f.meat : null,
   };
 }
@@ -77,6 +79,7 @@ export function isEmptyFilters(f: Filters) {
     f.maxTime === null &&
     f.have.length === 0 &&
     !f.light &&
+    !f.cheap &&
     f.meat === null
   );
 }

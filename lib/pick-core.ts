@@ -8,12 +8,13 @@ export type PickRequest = {
   maxTime: number | null;
   have: number[]; // "Uyda nima bor?" — masalliq id'lari; bo'sh = tekshirilmaydi
   light: boolean; // 🥗 Yengil
+  cheap: boolean; // 💰 Arzon (priceLevel = 1)
   meat: "with" | "without" | null; // 🥩 Go'shtli / 🌱 Go'shtsiz
   ignoreRecent: boolean; // 7 kunlik takrorlanmaslikni vaqtincha o'chirish
   exclude: number[]; // shu sessiyada allaqachon ko'rsatilganlar
 };
 
-export type RelaxKey = "meals" | "categories" | "maxTime" | "have" | "light" | "meat" | "recent";
+export type RelaxKey = "meals" | "categories" | "maxTime" | "have" | "light" | "cheap" | "meat" | "recent";
 
 export type PickContext = {
   now: Date;
@@ -63,6 +64,7 @@ export function parsePickRequest(body: unknown): PickRequest {
     maxTime: Number.isFinite(mt) && mt > 0 ? mt : null,
     have: nums(b.have),
     light: b.light === true,
+    cheap: b.cheap === true,
     meat: b.meat === "with" || b.meat === "without" ? b.meat : null,
     ignoreRecent: b.ignoreRecent === true,
     exclude: nums(b.exclude),
@@ -163,6 +165,7 @@ export function choose(all: DishDTO[], req: PickRequest, ctx: PickContext, rng: 
     maxTime: (d) => req.maxTime === null || d.cookTime <= req.maxTime,
     have: (d) => missing(d) !== null,
     light: (d) => !req.light || isLight(d),
+    cheap: (d) => !req.cheap || d.priceLevel === 1,
     meat: (d) => req.meat === null || (req.meat === "with" ? isMeaty(d) : !isMeaty(d)),
     recent: (d) => {
       if (req.ignoreRecent) return true;
@@ -212,6 +215,8 @@ export function choose(all: DishDTO[], req: PickRequest, ctx: PickContext, rng: 
         return have.size > 0;
       case "light":
         return req.light;
+      case "cheap":
+        return req.cheap;
       case "meat":
         return req.meat !== null;
       case "recent":

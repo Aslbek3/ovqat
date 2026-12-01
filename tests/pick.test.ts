@@ -40,6 +40,8 @@ function dish(name: string, o: Partial<DishDTO> & { ings?: string[] } = {}): Dis
     isVerified: false,
     isOwn: false,
     hasOverride: false,
+    servings: 4,
+    priceLevel: (o.priceLevel ?? 2) as 1 | 2 | 3,
     ingredients: (o.ings ?? []).map((n) => ING[n]),
   };
 }
@@ -52,7 +54,7 @@ function ctx(o: Partial<PickContext> = {}): PickContext {
 }
 
 function req(o: Partial<PickRequest> = {}): PickRequest {
-  return { meals: [], categories: [], maxTime: null, have: [], light: false, meat: null, ignoreRecent: false, exclude: [], ...o };
+  return { meals: [], categories: [], maxTime: null, have: [], light: false, cheap: false, meat: null, ignoreRecent: false, exclude: [], ...o };
 }
 
 /** Takrorlanadigan "random" (mulberry32) */
@@ -305,5 +307,17 @@ describe("oila bo'yicha og'irliklar", () => {
     // Suyuq/quyuq tanlovga ta'sir qiladi (statistik emas — kamida bir marta almashgan bo'lishi kerak)
     const cats = week.map((w) => w.dish!.category);
     assert.ok(cats.some((c, i) => i > 0 && c !== cats[i - 1]));
+  });
+});
+// ---------- 5-bosqich: narx darajasi ----------
+describe("narx darajasi", () => {
+  test("💰 Arzon filtri faqat arzon ovqatlarni qoldiradi; natija bo'lmasa yumshatish taklif qilinadi", () => {
+    const cheap = dish("Omlet", { priceLevel: 1 } as Partial<DishDTO>);
+    const mid = dish("Tovuq", { priceLevel: 2 } as Partial<DishDTO>);
+    const dear = dish("Osh", { priceLevel: 3 } as Partial<DishDTO>);
+    for (let i = 0; i < 50; i++) assert.equal(choose([cheap, mid, dear], req({ cheap: true }), ctx()).dish?.name, "Omlet");
+    const none = choose([mid, dear], req({ cheap: true }), ctx());
+    assert.equal(none.dish, null);
+    if (none.dish === null) assert.deepEqual(none.suggestions, [{ key: "cheap", count: 2 }]);
   });
 });

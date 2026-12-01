@@ -2,10 +2,11 @@
 import { timingSafeEqual } from "node:crypto";
 import { prisma } from "./db";
 import { callBot } from "./bot";
-import { openKeyboard, parseVoteData, voteKeyboard } from "./bot-format";
+import { parseVoteData, voteKeyboard } from "./bot-format";
 import { env, openAppLink } from "./env";
 import { HttpError } from "./auth";
 import { castVote } from "./services/plans";
+import { handleBotCallback, handleCommand } from "./bot-commands";
 
 /** X-Telegram-Bot-Api-Secret-Token tekshiruvi (vaqt bo'yicha xavfsiz taqqoslash) */
 export function secretOk(header: string | null, secret = env.webhookSecret): boolean {
@@ -53,13 +54,11 @@ async function handleVote(cb: NonNullable<TgUpdate["callback_query"]>) {
 }
 
 export async function handleUpdate(update: TgUpdate): Promise<void> {
-  if (update.callback_query) return handleVote(update.callback_query);
-  const msg = update.message;
-  if (msg?.text && /^\/start(\s|$)/.test(msg.text) && msg.chat && (msg.chat.type ?? "private") === "private") {
-    await callBot("sendMessage", {
-      chat_id: msg.chat.id,
-      text: "Salom! 👋 Men «Ovqat tanla» botiman — bugun nima pishirishni oilangiz bilan birga hal qilamiz.\nIlovani ochish uchun tugmani bosing.",
-      ...(env.appUrl ? { reply_markup: openKeyboard(env.appUrl) } : {}),
-    });
+  if (update.callback_query) {
+    const cb = update.callback_query;
+    if (cb.data?.startsWith("v:")) return handleVote(cb);
+    if (await handleBotCallback(cb)) return;
+    return handleVote(cb); // noma'lum tugma — "Noma'lum tugma" javobi
   }
+  if (update.message?.text && update.message.chat) await handleCommand({ chat: update.message.chat, from: update.message.from, text: update.message.text });
 }

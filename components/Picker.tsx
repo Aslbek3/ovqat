@@ -30,6 +30,7 @@ const RELAX_LABEL: Record<RelaxKey, string> = {
   maxTime: "Vaqt cheklovini olib tashlash",
   have: "“Uyda nima bor” ni tozalash",
   light: "“Yengil” ni o'chirish",
+  cheap: "“Arzon” ni o'chirish",
   meat: "Go'sht filtrini o'chirish",
   recent: "7 kunlik takrorlanmaslikni o'chirish",
 };
@@ -49,6 +50,13 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
   const [suggestions, setSuggestions] = useState<{ key: RelaxKey; count: number }[]>([]);
   const [error, setError] = useState("");
   const [open, setOpen] = useState<"filters" | "have" | null>(null);
+  /** "Uyda nima bor?" ro'yxatini shu tanlov uchun vaqtincha o'chirish (saqlangan ro'yxatga tegmaydi) */
+  const [ignoreHave, setIgnoreHaveState] = useState(false);
+  const ignoreHaveRef = useRef(false);
+  const setIgnoreHave = (v: boolean) => {
+    ignoreHaveRef.current = v;
+    setIgnoreHaveState(v);
+  };
   const [toast, setToast] = useState<ToastData | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const busy = useRef(false);
@@ -70,6 +78,13 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
     commit(restoreSession(saved, new Date()));
     setBanner(seasonBanner(currentSeason()));
     api<IngredientDTO[]>("/api/ingredients").then(setIngredients).catch(() => {});
+    // Uydagi mahsulotlar — oilaning SAQLANGAN ro'yxati (kunlik sessiyaga bog'liq emas)
+    api<number[]>("/api/pantry")
+      .then((ids) => {
+        const s = sessionRef.current;
+        if (s) commit({ ...s, filters: { ...s.filters, have: ids } });
+      })
+      .catch(() => {});
     api<DishDTO[]>("/api/dishes")
       .then((d) => (names.current = d.filter((x) => !x.isHidden).map((x) => x.name)))
       .catch(() => {});
@@ -108,7 +123,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
       const [res] = await Promise.all([
         api<PickResponse>("/api/pick", {
           method: "POST",
-          body: { ...s.filters, ignoreRecent: s.ignoreRecent, exclude: s.exclude },
+          body: { ...s.filters, have: ignoreHaveRef.current ? [] : s.filters.have, ignoreRecent: s.ignoreRecent, exclude: s.exclude },
         }),
         runReel(prefersReducedMotion() ? 0 : REEL_MS),
       ]);
@@ -192,17 +207,37 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
       spin({ ignoreRecent: true });
       return;
     }
+    if (key === "have") {
+      setIgnoreHave(true);
+      spin();
+      return;
+    }
     const f = { ...s.filters };
     if (key === "maxTime") f.maxTime = null;
     else if (key === "light") f.light = false;
+    else if (key === "cheap") f.cheap = false;
     else if (key === "meat") f.meat = null;
-    else f[key] = [];
+    else if (key === "meals") f.meals = [];
+    else if (key === "categories") f.categories = [];
     updateFilters(f);
     spin({ filters: f });
   };
 
-  const clearAll = () => commit({ ...sessionRef.current!, filters: EMPTY_FILTERS, ignoreRecent: false });
+  /** Barcha filtrlarni tozalash (saqlangan "uyda nima bor" ro'yxati o'chmaydi — faqat shu safar hisobga olinmaydi) */
+  const clearAll = () => {
+    const s = sessionRef.current!;
+    commit({ ...s, filters: { ...EMPTY_FILTERS, have: s.filters.have }, ignoreRecent: false });
+    setIgnoreHave(true);
+  };
 
+  /** Uydagi mahsulotlar chipi: oilaning umumiy ro'yxatiga saqlanadi */
+  const togglePantry = (id: number) => {
+    const s = sessionRef.current!;
+    const next = toggle(s.filters.have, id);
+    updateFilters({ ...s.filters, have: next });
+    setIgnoreHave(false);
+    api("/api/pantry", { method: "PUT", body: { ids: next } }).catch((e: Error) => setError(e.message));
+  };
   if (!session) {
     return (
       <div className="page home">
@@ -227,7 +262,8 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
   if (f.maxTime !== null) active.push({ key: "t", label: `⚡ ≤ ${f.maxTime} daq`, remove: () => updateFilters({ ...f, maxTime: null }) });
   if (f.light) active.push({ key: "l", label: "🥗 Yengil", remove: () => updateFilters({ ...f, light: false }) });
   if (f.meat) active.push({ key: "meat", label: f.meat === "with" ? "🥩 Go'shtli" : "🌱 Go'shtsiz", remove: () => updateFilters({ ...f, meat: null }) });
-  if (f.have.length) active.push({ key: "h", label: `🧺 Uyda: ${f.have.length} ta`, remove: () => updateFilters({ ...f, have: [] }) });
+  if (f.cheap) active.push({ key: "ch", label: "💰 Arzon", remove: () => updateFilters({ ...f, cheap: false }) });
+  if (f.have.length && !ignoreHave) active.push({ key: "h", label: `🧺 Uyda: ${f.have.length} ta`, remove: () => setIgnoreHave(true) });
   if (session.ignoreRecent)
     active.push({ key: "r", label: "🔁 7 kun qoidasi o'chiq", remove: () => commit({ ...session, ignoreRecent: false }) });
 
@@ -332,6 +368,9 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
         <Chip className="quick" active={fast} onClick={() => updateFilters({ ...f, maxTime: fast ? null : QUICK_TIME })}>
           <span className="q-ico">⚡</span> Tez
         </Chip>
+        <Chip className="quick" active={f.cheap} onClick={() => updateFilters({ ...f, cheap: !f.cheap })}>
+          <span className="q-ico">💰</span> Arzon
+        </Chip>
         <Chip className="quick" active={f.light} onClick={() => updateFilters({ ...f, light: !f.light })}>
           <span className="q-ico">🥗</span> Yengil
         </Chip>
@@ -386,7 +425,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
 
       <section className="panel">
         <button className="panel-head" aria-expanded={open === "have"} onClick={() => setOpen(open === "have" ? null : "have")}>
-          <span>🧺 Uyda nima bor?{f.have.length ? ` (${f.have.length})` : ""}</span>
+          <span>🧺 Uyda nima bor?{f.have.length ? ` (${f.have.length})` : ""}{f.have.length && ignoreHave ? " · o'chiq" : ""}</span>
           <span className="chev" aria-hidden>
             {open === "have" ? "▲" : "▼"}
           </span>
@@ -395,11 +434,11 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
           <div className="panel-body">
             <p className="muted small">
               Belgilang — shu masalliqlar bilan qilsa bo&apos;ladigan ovqatlar chiqadi (1 ta masalliq yetishmasa ham chiqadi va
-              kartada ko&apos;rsatiladi). Piyoz, sarimsoq, yog&apos;, tuz, ziravor va non doim bor deb hisoblanadi.
+              kartada ko&apos;rsatiladi). Ro&apos;yxat oilangiz uchun saqlanadi va bozorlikda «Olindi» bosilganda o&apos;zi to&apos;ldiriladi. Piyoz, sarimsoq, yog&apos;, tuz, ziravor va non doim bor deb hisoblanadi.
             </p>
             <div className="chips">
               {ingredients.map((i) => (
-                <Chip key={i.id} active={f.have.includes(i.id)} onClick={() => updateFilters({ ...f, have: toggle(f.have, i.id) })}>
+                <Chip key={i.id} active={f.have.includes(i.id)} onClick={() => togglePantry(i.id)}>
                   {i.emoji} {i.name}
                 </Chip>
               ))}

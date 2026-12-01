@@ -38,8 +38,17 @@ console.log(`✓ Webhook: ${base}/api/telegram/webhook`);
 await api("setChatMenuButton", { menu_button: { type: "web_app", text: "🍽 Ochish", web_app: { url: base } } });
 console.log("✓ Menyu tugmasi: Mini App'ni ochadi");
 
-await api("setMyCommands", { commands: [{ command: "start", description: "Ovqat tanla'ni ochish" }] });
-console.log("✓ Buyruqlar: /start");
+// lib/bot-commands.ts dagi BOT_COMMANDS bilan bir xil
+await api("setMyCommands", {
+  commands: [
+    { command: "start", description: "Ovqat tanla'ni ochish" },
+    { command: "ovqat", description: "Bugun nima pishirsak? (random karta)" },
+    { command: "bugun", description: "Bugungi rejalar va 👍/👎" },
+    { command: "bozorlik", description: "Bozorlik ro'yxati" },
+    { command: "qidir", description: "Ovqat qidirish: /qidir guruch" },
+  ],
+});
+console.log("✓ Buyruqlar: /start /ovqat /bugun /bozorlik /qidir");
 
 const info = await api("getWebhookInfo");
 console.log(`Holat: ${info.url ? "o'rnatilgan" : "yo'q"}, kutilayotgan: ${info.pending_update_count}${info.last_error_message ? `, oxirgi xato: ${info.last_error_message}` : ""}`);
