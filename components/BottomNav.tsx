@@ -9,12 +9,12 @@ const TABS = [
   { href: "/ovqatlar", label: "Ovqatlar", icon: "📋" },
 ] as const;
 
-export default function BottomNav() {
-  const pathname = usePathname();
+/** Menyuning o'zi. pathname = null — aktiv tab ko'rsatilmaydi (prerender fallback) */
+export function NavLinks({ pathname }: { pathname: string | null }) {
   return (
     <nav className="bottom-nav" aria-label="Asosiy menyu">
       {TABS.map((t) => {
-        const active = t.href === "/" ? pathname === "/" : pathname.startsWith(t.href);
+        const active = pathname !== null && (t.href === "/" ? pathname === "/" : pathname.startsWith(t.href));
         return (
           <Link
             key={t.href}
@@ -32,4 +32,12 @@ export default function BottomNav() {
       })}
     </nav>
   );
+}
+
+/**
+ * Dinamik sahifalarda (/retsept/[id]) usePathname prerender paytida to'xtaydi —
+ * shuning uchun layout'da <Suspense fallback={<NavLinks pathname={null} />}> ichida ishlatiladi.
+ */
+export default function BottomNav() {
+  return <NavLinks pathname={usePathname()} />;
 }

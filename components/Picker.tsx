@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import Chip, { toggle } from "./Chip";
 import ResultCard from "./ResultCard";
@@ -253,6 +254,11 @@ export default function Picker() {
               <span className="pill">⏱ {today.dish.cookTime} daq</span>
               {cat && <span className="pill">{cat.label}</span>}
             </div>
+          )}
+          {today.dish && (
+            <Link href={`/retsept/${today.dish.id}`} className="btn btn-soft recipe-btn">
+              📖 Retsept
+            </Link>
           )}
           <p className="muted small">Yoqimli ishtaha! 😋</p>
         </section>

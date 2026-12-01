@@ -1,4 +1,5 @@
 "use client";
+import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { categoryOf, seasonOf, type PickedDish } from "@/lib/constants";
 import { hapticImpact, hapticSelect } from "@/lib/telegram";
@@ -57,7 +58,7 @@ export default function ResultCard({
   };
 
   const onPointerDown = (e: React.PointerEvent) => {
-    if ((e.target as HTMLElement).closest("button")) return;
+    if ((e.target as HTMLElement).closest("button, a")) return;
     drag.current = { x: e.clientX, y: e.clientY, dx: 0, active: false, crossed: false };
   };
 
@@ -162,6 +163,10 @@ export default function ResultCard({
             )}
           </>
         )}
+
+        <Link href={`/retsept/${dish.id}`} className="btn btn-soft recipe-btn">
+          📖 Retsept
+        </Link>
 
         <p className="muted small swipe-tip">← Boshqasi · surib tanlang · Shuni qilaman →</p>
         <p className="muted small">Mos variantlar: {poolSize} ta</p>

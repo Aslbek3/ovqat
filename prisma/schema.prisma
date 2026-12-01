@@ -32,10 +32,46 @@ model Dish {
   isFavorite   Boolean      @default(false)
   /// 🚫 Yoqmaydi — random'da umuman chiqmaydi
   isHidden     Boolean      @default(false)
+  /// Retsept necha kishilik (miqdorlar shunga nisbatan yozilgan)
+  servings     Int          @default(4)
+  /// Retsept foydalanuvchi tomonidan tekshirilganmi
+  isVerified   Boolean      @default(false)
+  /// Filtrlar uchun umumiy masalliq teglari ("Uyda nima bor?")
   ingredients  Ingredient[]
+  /// Retsept: aniq masalliqlar va qadamlar
+  recipeItems  RecipeIngredient[]
+  steps        RecipeStep[]
   history      History[]
   createdAt    DateTime     @default(now())
   updatedAt    DateTime     @updatedAt
+}
+
+/// Retsept masalliqi: nomi + miqdori + birligi (dish.servings kishilik asosda)
+model RecipeIngredient {
+  id       Int    @id @default(autoincrement())
+  dishId   Int
+  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  position Int
+  name     String
+  /// null = ta'bga ko'ra (miqdorsiz)
+  amount   Float?
+  /// g | ml | dona | tish | bog' | osh qoshiq | choy qoshiq | stakan | chimdim | ta'bga ko'ra
+  unit     String
+
+  @@index([dishId, position])
+}
+
+/// Retsept qadami
+model RecipeStep {
+  id       Int    @id @default(autoincrement())
+  dishId   Int
+  dish     Dish   @relation(fields: [dishId], references: [id], onDelete: Cascade)
+  position Int
+  text     String
+  /// Ixtiyoriy: taymer uchun daqiqa
+  minutes  Int?
+
+  @@index([dishId, position])
 }
 
 model Ingredient {

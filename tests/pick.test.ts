@@ -33,6 +33,7 @@ function dish(name: string, o: Partial<DishDTO> & { ings?: string[] } = {}): Dis
     meals: o.meals ?? ["nonushta", "tushlik", "kechki"],
     isFavorite: o.isFavorite ?? false,
     isHidden: o.isHidden ?? false,
+    isVerified: false,
     ingredients: (o.ings ?? []).map((n) => ING[n]),
   };
 }

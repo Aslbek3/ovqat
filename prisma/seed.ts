@@ -3,6 +3,7 @@
 // foydalanuvchi qo'shgan ovqatlarni o'chirmaydi.
 import { PrismaClient } from "@prisma/client";
 import { DISHES, INGREDIENTS } from "./seed-data";
+import { RECIPES, parseSeedRecipe } from "./recipes";
 
 const prisma = new PrismaClient();
 
@@ -38,8 +39,39 @@ async function main() {
     });
   }
 
+  // ---- Retseptlar ----
+  // Faqat retsepti bo'sh taomlarga yoziladi (foydalanuvchi tahrirlari saqlanadi).
+  // Hammasini qayta yozish:  npm run db:seed -- --force-recipes
+  const force = process.argv.includes("--force-recipes");
+  const names = new Set(DISHES.map((d) => d[0]));
+  const missing = [...names].filter((n) => !RECIPES[n]);
+  const extra = Object.keys(RECIPES).filter((n) => !names.has(n));
+  if (missing.length || extra.length)
+    throw new Error(`Retseptlar mos emas.\n  Retseptsiz: ${missing.join(", ")}\n  Ortiqcha: ${extra.join(", ")}`);
+
+  let written = 0;
+  for (const [name, raw] of Object.entries(RECIPES)) {
+    const r = parseSeedRecipe(raw);
+    const dish = await prisma.dish.findUnique({
+      where: { name },
+      include: { _count: { select: { recipeItems: true, steps: true } } },
+    });
+    if (!dish) continue;
+    if (!force && (dish._count.recipeItems > 0 || dish._count.steps > 0)) continue;
+    await prisma.$transaction([
+      prisma.recipeIngredient.deleteMany({ where: { dishId: dish.id } }),
+      prisma.recipeStep.deleteMany({ where: { dishId: dish.id } }),
+      prisma.dish.update({ where: { id: dish.id }, data: { servings: r.servings } }),
+      prisma.recipeIngredient.createMany({ data: r.items.map((it, position) => ({ dishId: dish.id, position, ...it })) }),
+      prisma.recipeStep.createMany({ data: r.steps.map((st, position) => ({ dishId: dish.id, position, ...st })) }),
+    ]);
+    written++;
+  }
+
   const count = await prisma.dish.count();
-  console.log(`✓ ${INGREDIENTS.length} masalliq, ${DISHES.length} seed ovqat. Bazada jami: ${count} ovqat.`);
+  console.log(
+    `✓ ${INGREDIENTS.length} masalliq, ${DISHES.length} seed ovqat, ${written} ta retsept yozildi${force ? " (majburan)" : ""}. Bazada jami: ${count} ovqat.`,
+  );
 }
 
 main()

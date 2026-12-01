@@ -20,6 +20,23 @@ export function ListSkeleton({ rows = 6, emoji = true }: { rows?: number; emoji?
   );
 }
 
+export function RecipeSkeleton() {
+  return (
+    <div className="page" aria-busy="true" aria-label="Yuklanmoqda">
+      <div className="recipe-head">
+        <Skel w={44} h={44} r={12} />
+        <span className="row-main">
+          <Skel w="70%" h={26} />
+          <Skel w="40%" h={14} />
+        </span>
+      </div>
+      <Skel h={64} r={18} />
+      <ListSkeleton rows={6} emoji={false} />
+      <ListSkeleton rows={4} emoji={false} />
+    </div>
+  );
+}
+
 export function HomeSkeleton() {
   return (
     <div className="home-skel" aria-busy="true" aria-label="Yuklanmoqda">

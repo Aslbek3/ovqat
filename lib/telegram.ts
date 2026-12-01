@@ -17,6 +17,7 @@ export type TgWebApp = {
   setHeaderColor?(color: string): void;
   setBackgroundColor?(color: string): void;
   showConfirm?(message: string, cb: (ok: boolean) => void): void;
+  openLink?(url: string, options?: { try_instant_view?: boolean }): void;
   HapticFeedback?: {
     impactOccurred(style: HapticStyle): void;
     notificationOccurred(type: NotifType): void;
@@ -58,6 +59,16 @@ export function hapticSelect() {
     const tg = getTg();
     if (tg?.isVersionAtLeast("6.1")) tg.HapticFeedback?.selectionChanged();
   } catch {}
+}
+
+/** Tashqi havola: Telegram ichida Telegram.WebApp.openLink, brauzerda yangi oyna */
+export function openExternal(url: string) {
+  const tg = getTg();
+  if (tg?.openLink) {
+    tg.openLink(url);
+    return;
+  }
+  window.open(url, "_blank", "noopener,noreferrer");
 }
 
 /** Telegram ichida — Telegram dialogi, brauzerda — window.confirm */

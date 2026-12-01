@@ -61,7 +61,17 @@ export type DishDTO = {
   meals: MealKey[];
   isFavorite: boolean;
   isHidden: boolean;
+  /** Retsept tekshirilganmi */
+  isVerified: boolean;
   ingredients: IngredientDTO[];
+};
+
+export type RecipeDTO = {
+  dish: DishDTO;
+  /** Miqdorlar necha kishilik asosda yozilgan */
+  servings: number;
+  items: { id: number; name: string; amount: number | null; unit: string }[];
+  steps: { id: number; text: string; minutes: number | null }[];
 };
 
 /** Random natijasidagi ovqat: qaysi masalliq yetishmasligi bilan */

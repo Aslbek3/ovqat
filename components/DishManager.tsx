@@ -1,8 +1,9 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
 import Chip, { toggle } from "./Chip";
+import RecipeEditor, { fromEditRecipe, toEditRecipe, type EditRecipe } from "./RecipeEditor";
 import { ListSkeleton, Skel } from "./Skeleton";
-import { CATEGORIES, MEALS, SEASONS, categoryOf, seasonOf, type DishDTO, type IngredientDTO } from "@/lib/constants";
+import { CATEGORIES, MEALS, SEASONS, categoryOf, seasonOf, type DishDTO, type IngredientDTO, type RecipeDTO } from "@/lib/constants";
 import { api, normalize } from "@/lib/client";
 import { bindTgBackButton, confirmDialog, hapticImpact, hapticNotify } from "@/lib/telegram";
 
@@ -16,6 +17,7 @@ type Form = {
   ingredientIds: number[];
   isFavorite: boolean;
   isHidden: boolean;
+  isVerified: boolean;
 };
 
 type Tab = "all" | "fav" | "hidden";
@@ -30,6 +32,7 @@ const NEW_FORM: Form = {
   ingredientIds: [],
   isFavorite: false,
   isHidden: false,
+  isVerified: false,
 };
 const MEAL_SHORT: Record<string, string> = { nonushta: "Nonushta", tushlik: "Tushlik", kechki: "Kechki" };
 
@@ -41,6 +44,9 @@ export default function DishManager() {
   const [form, setForm] = useState<Form | null>(null);
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const [sheetTab, setSheetTab] = useState<"main" | "recipe">("main");
+  /** null = yuklanmoqda */
+  const [recipe, setRecipe] = useState<EditRecipe | null>(null);
 
   useEffect(() => {
     api<DishDTO[]>("/api/dishes")
@@ -87,8 +93,20 @@ export default function DishManager() {
     }
   };
 
+  const openNew = () => {
+    setError("");
+    setSheetTab("main");
+    setRecipe(toEditRecipe(null));
+    setForm({ ...NEW_FORM });
+  };
+
   const openEdit = (d: DishDTO) => {
     setError("");
+    setSheetTab("main");
+    setRecipe(null);
+    api<RecipeDTO>(`/api/recipes/${d.id}`)
+      .then((r) => setRecipe(toEditRecipe(r)))
+      .catch((e: Error) => setError(e.message));
     setForm({
       id: d.id,
       name: d.name,
@@ -99,6 +117,7 @@ export default function DishManager() {
       ingredientIds: d.ingredients.map((i) => i.id),
       isFavorite: d.isFavorite,
       isHidden: d.isHidden,
+      isVerified: d.isVerified,
     });
   };
 
@@ -116,12 +135,23 @@ export default function DishManager() {
       ingredientIds: form.ingredientIds,
       isFavorite: form.isFavorite,
       isHidden: form.isHidden,
+      isVerified: form.isVerified,
     };
     try {
       const saved = form.id
         ? await api<DishDTO>(`/api/dishes/${form.id}`, { method: "PUT", body })
         : await api<DishDTO>("/api/dishes", { method: "POST", body });
       replaceDish(saved);
+      // Retsept yuklangan bo'lsa — u ham saqlanadi
+      if (recipe) {
+        try {
+          await api(`/api/recipes/${saved.id}`, { method: "PUT", body: fromEditRecipe(recipe) });
+        } catch (err) {
+          setForm({ ...form, id: saved.id });
+          setSheetTab("recipe");
+          throw new Error(`Ovqat saqlandi, lekin retseptda xato: ${(err as Error).message}`);
+        }
+      }
       setForm(null);
       hapticNotify("success");
     } catch (err) {
@@ -154,10 +184,7 @@ export default function DishManager() {
         </div>
         <button
           className="btn btn-primary"
-          onClick={() => {
-            setError("");
-            setForm({ ...NEW_FORM });
-          }}
+          onClick={openNew}
         >
           + Qo&apos;shish
         </button>
@@ -258,6 +285,29 @@ export default function DishManager() {
               </button>
             </div>
 
+            <div className="segments sheet-tabs" role="tablist">
+              <button type="button" role="tab" aria-selected={sheetTab === "main"} className={`segment${sheetTab === "main" ? " active" : ""}`} onClick={() => setSheetTab("main")}>
+                Asosiy
+              </button>
+              <button type="button" role="tab" aria-selected={sheetTab === "recipe"} className={`segment${sheetTab === "recipe" ? " active" : ""}`} onClick={() => setSheetTab("recipe")}>
+                📖 Retsept
+              </button>
+            </div>
+
+            {sheetTab === "recipe" && (
+              <>
+                {recipe ? <RecipeEditor value={recipe} onChange={setRecipe} /> : <ListSkeleton rows={5} emoji={false} />}
+                <div className="chips">
+                  <Chip active={form.isVerified} onClick={() => setForm({ ...form, isVerified: !form.isVerified })}>
+                    ✅ Retsept tekshirilgan
+                  </Chip>
+                </div>
+              </>
+            )}
+
+            {sheetTab === "main" && (
+              <>
+
             <label className="label" htmlFor="dish-name">
               Nomi
             </label>
@@ -335,6 +385,8 @@ export default function DishManager() {
                 🚫 Yoqmaydi (chiqmasin)
               </Chip>
             </div>
+              </>
+            )}
 
             {error && <p className="error">{error}</p>}
 

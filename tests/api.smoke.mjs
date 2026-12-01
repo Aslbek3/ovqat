@@ -123,6 +123,34 @@ try {
   ok(!hiddenSeen, "yashirilgan ovqat random'da chiqmadi");
   ok((await j(`/api/dishes/${c.data.id}`, "PATCH", {})).status === 400, "bo'sh PATCH → 400");
 
+  // Retseptlar
+  const mastava = dishes.find((d) => d.name === "Mastava");
+  const rec = (await j(`/api/recipes/${mastava.id}`)).data;
+  ok(rec.items.length > 3 && rec.steps.length >= 4 && rec.steps.length <= 10 && rec.servings === 4, `retsept: Mastava — ${rec.items.length} masalliq, ${rec.steps.length} qadam`);
+  const page = await fetch(`${B}/retsept/${mastava.id}`);
+  ok(page.status === 200, `/retsept/${mastava.id} → ${page.status}`);
+  const original = {
+    servings: rec.servings,
+    items: rec.items.map(({ name, amount, unit }) => ({ name, amount, unit })),
+    steps: rec.steps.map(({ text, minutes }) => ({ text, minutes })),
+  };
+  const edited = await j(`/api/recipes/${mastava.id}`, "PUT", {
+    servings: 6,
+    items: [...original.items].reverse(),
+    steps: [...original.steps, { text: "Test qadam", minutes: 3 }],
+  });
+  ok(
+    edited.status === 200 && edited.data.servings === 6 && edited.data.steps.at(-1).text === "Test qadam" && edited.data.items[0].name === original.items.at(-1).name,
+    "retsept tahrirlandi (tartib, qadam qo'shish, porsiya)",
+  );
+  ok((await j(`/api/recipes/${mastava.id}`, "PUT", { servings: 4, items: [{ name: "Un", amount: "", unit: "g" }], steps: [] })).status === 400, "retsept validatsiyasi → 400");
+  const restoredRec = await j(`/api/recipes/${mastava.id}`, "PUT", original);
+  ok(restoredRec.data.steps.length === original.steps.length && restoredRec.data.servings === 4, "retsept asl holiga qaytdi");
+  const ver = await j(`/api/dishes/${mastava.id}`, "PATCH", { isVerified: true });
+  ok(ver.data.isVerified === true, "Tekshirildi ✅ belgilandi");
+  await j(`/api/dishes/${mastava.id}`, "PATCH", { isVerified: false });
+  ok((await j("/api/recipes/999999")).status === 404, "yo'q retsept → 404");
+
   // Validatsiya
   ok((await j("/api/dishes", "POST", { name: "X" })).status === 400, "validatsiya → 400");
   const dup2 = await j("/api/dishes", "POST", { name: "Osh (palov)", category: "quyuq", meals: ["tushlik"], cookTime: 60, season: "hamma" });
