@@ -160,7 +160,7 @@ export default function CookMode({ name, steps, onClose }: { name: string; steps
   return (
     <div className="cook" role="dialog" aria-modal="true" aria-label={`${name} — pishirish rejimi`}>
       <div className="cook-top">
-        <button className="icon-btn" aria-label="Yopish" onClick={onClose}>
+        <button className="icon-btn" aria-label="Pishirish rejimidan chiqish" onClick={onClose}>
           ✕
         </button>
         <span className="cook-title">{name}</span>
@@ -189,7 +189,7 @@ export default function CookMode({ name, steps, onClose }: { name: string; steps
           <div className="cook-timer">
             {timer && timer.step === i ? (
               <>
-                <div className="cook-clock" aria-live="polite">
+                <div className="cook-clock" role="timer" aria-live="off">
                   {fmt(left)}
                 </div>
                 <div className="cook-timer-bar" aria-hidden>

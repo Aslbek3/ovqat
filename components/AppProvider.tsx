@@ -85,7 +85,8 @@ export default function AppProvider({ children }: { children: React.ReactNode })
           </div>
           <p className="stage-title">Kirib bo&apos;lmadi</p>
           <p className="muted">{error}</p>
-          <button className="btn btn-primary" onClick={() => location.reload()}>
+          <p className="muted small">Internetni tekshirib, qayta urinib ko&apos;ring. Davom etsa, botda /start ni bosing.</p>
+          <button className="btn btn-primary btn-xl" onClick={() => location.reload()}>
             Qayta urinish
           </button>
         </div>
@@ -115,10 +116,12 @@ function OutsideTelegram() {
         </div>
         <p className="stage-title">Bu ilova Telegram ichida ishlaydi</p>
         <p className="muted">Ovqat tanla faqat Telegram Mini App sifatida ochiladi. Botga o&apos;tib, ilovani u yerdan oching.</p>
-        {bot && (
+        {bot ? (
           <a className="btn btn-primary btn-xl" href={`https://t.me/${bot}`}>
             Botga o&apos;tish
           </a>
+        ) : (
+          <p className="muted small">Telegram&apos;da «Ovqat tanla» botini toping va menyu tugmasidan oching.</p>
         )}
       </div>
     </div>

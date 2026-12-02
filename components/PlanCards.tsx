@@ -140,6 +140,9 @@ export default function PlanCards({
                     {meal?.emoji} {meal?.label}
                   </span>
                   {p.status === "tayyor" && <span className="badge badge-ok">✅ Tayyor</span>}
+                  <button className="icon-btn plan-share" aria-label={`${p.dishName} rejasini ulashish`} onClick={() => share(p)}>
+                    📤
+                  </button>
                   {canManage && p.status !== "tayyor" && (
                     <button
                       className="icon-btn danger plan-x"
@@ -162,18 +165,15 @@ export default function PlanCards({
                 {extrasLine(p) && <p className="muted small">🥤 {extrasLine(p)}</p>}
 
                 <div className="vote-row">
-                  <button className={`vote-btn${p.myVote === 1 ? " on" : ""}`} aria-pressed={p.myVote === 1} onClick={() => vote(p, 1)}>
-                    👍 {p.up.length}
+                  <button className={`vote-btn${p.myVote === 1 ? " on" : ""}`} aria-pressed={p.myVote === 1} aria-label="Yoqadi" onClick={() => vote(p, 1)}>
+                    👍{p.up.length > 0 ? ` ${p.up.length}` : ""}
                   </button>
-                  <button className={`vote-btn${p.myVote === -1 ? " on down" : ""}`} aria-pressed={p.myVote === -1} onClick={() => vote(p, -1)}>
-                    👎 {p.down.length}
-                  </button>
-                  <button className="vote-btn" onClick={() => share(p)}>
-                    📤 Ulashish
+                  <button className={`vote-btn${p.myVote === -1 ? " on down" : ""}`} aria-pressed={p.myVote === -1} aria-label="Yoqmaydi" onClick={() => vote(p, -1)}>
+                    👎{p.down.length > 0 ? ` ${p.down.length}` : ""}
                   </button>
                 </div>
                 {(p.up.length > 0 || p.down.length > 0) && (
-                  <p className="voters small muted">
+                  <p className="voters small muted" aria-label="Ovoz berganlar">
                     {p.up.length > 0 && <span>👍 {p.up.map((v) => v.name).join(", ")}</span>}
                     {p.down.length > 0 && <span>👎 {p.down.map((v) => v.name).join(", ")}</span>}
                   </p>

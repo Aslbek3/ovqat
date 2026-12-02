@@ -88,7 +88,7 @@ export default function ShoppingView() {
     <div className="page">
       <header className="page-head">
         <h1>🛒 Bozorlik</h1>
-        {items && <p className="muted small">{todo.length} ta olish kerak{done.length ? ` · ${done.length} ta olingan` : ""}</p>}
+        {items && items.length > 0 && <p className="muted small">{todo.length} ta olish kerak{done.length ? ` · ${done.length} ta olingan` : ""}</p>}
       </header>
       {error && <p className="error">{error}</p>}
       {!items && !error && <ListSkeleton rows={6} emoji={false} />}
@@ -96,15 +96,15 @@ export default function ShoppingView() {
       {isCook && (
         <form className="shop-add" onSubmit={add}>
           <input className="input" placeholder="Masalliq qo'shish…" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label="Masalliq nomi" />
-          <div className="edit-item-row">
+          <div className="edit-item-row shop-add-row">
             <input className="input amount-input" inputMode="decimal" placeholder="Miqdor" value={amount} disabled={unit === "ta'bga ko'ra"} onChange={(e) => setAmount(e.target.value)} aria-label="Miqdor" />
             <select className="input unit-select" value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Birlik">
               {UNITS.map((u) => (
                 <option key={u} value={u}>{u}</option>
               ))}
             </select>
-            <button className="btn btn-primary" type="submit" disabled={busy || !name.trim()}>
-              +
+            <button className="btn btn-primary shop-add-btn" type="submit" disabled={busy || !name.trim()} aria-label="Ro'yxatga qo'shish">
+              {busy ? "…" : "＋ Qo'shish"}
             </button>
           </div>
         </form>
@@ -114,17 +114,21 @@ export default function ShoppingView() {
         <div className="empty-state">
           <div className="empty-illus" aria-hidden>🛒</div>
           <p className="stage-title">Ro&apos;yxat bo&apos;sh</p>
-          <p className="muted">Rejaga ovqat qo&apos;shilganda masalliqlar shu yerga avtomatik tushadi.</p>
+          <p className="muted">
+            Rejaga ovqat qo&apos;shilganda masalliqlar shu yerga avtomatik tushadi.
+            {isCook ? " Yoki yuqoridan o'zingiz qo'shing." : ""}
+          </p>
         </div>
       )}
+      {items && items.length > 0 && todo.length === 0 && <p className="shop-all-done">🎉 Hammasi olindi!</p>}
       {todo.length > 0 && <ul className="list">{todo.map((it) => <Row key={it.key} it={it} />)}</ul>}
       {done.length > 0 && (
         <section className="group">
           <h2 className="group-title row-between">
-            <span>Olinganlar</span>
+            <span>Olinganlar ({done.length})</span>
             {isCook && (
-              <button className="link-btn" onClick={clear}>
-                Tozalash
+              <button className="link-btn shop-clear" onClick={clear}>
+                Ro&apos;yxatdan olib tashlash
               </button>
             )}
           </h2>

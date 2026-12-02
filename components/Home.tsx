@@ -17,7 +17,7 @@ export default function Home() {
 function CookHome() {
   const [key, setKey] = useState(0);
   const [error, setError] = useState("");
-  const { plans, reload } = usePlans(2, key);
+  const { plans, reload, error: loadError } = usePlans(2, key);
   return (
     <Picker
       onPlanned={() => setKey((k) => k + 1)}
@@ -25,10 +25,11 @@ function CookHome() {
         <>
           <HomeSearch canPlan onPlanned={() => setKey((k) => k + 1)} />
           {error && <p className="error">{error}</p>}
-          {(plans === null || plans.length > 0) && <PlanCards plans={plans} canManage reload={reload} onError={setError} />}
-          <WishPanel canPlan onPlanned={() => setKey((k) => k + 1)} />
+          {plans === null && loadError && <LoadError message={loadError} onRetry={reload} />}
+          {(plans === null ? !loadError : plans.length > 0) && <PlanCards plans={plans} canManage reload={reload} onError={setError} />}
         </>
       }
+      after={<WishPanel canPlan onPlanned={() => setKey((k) => k + 1)} />}
     />
   );
 }
@@ -36,7 +37,7 @@ function CookHome() {
 function MemberHome() {
   const { me } = useApp();
   const [error, setError] = useState("");
-  const { plans, reload } = usePlans(2);
+  const { plans, reload, error: loadError } = usePlans(2);
   const banner = seasonBanner(currentSeason());
   return (
     <div className="page home">
@@ -46,8 +47,22 @@ function MemberHome() {
       </header>
       <HomeSearch canPlan={false} />
       {error && <p className="error">{error}</p>}
-      <PlanCards plans={plans} canManage={false} reload={reload} onError={setError} />
+      {plans === null && loadError ? (
+        <LoadError message={loadError} onRetry={reload} />
+      ) : (
+        <PlanCards plans={plans} canManage={false} reload={reload} onError={setError} />
+      )}
       <WishPanel canPlan={false} />
+    </div>
+  );
+}
+function LoadError({ message, onRetry }: { message: string; onRetry: () => void }) {
+  return (
+    <div className="error load-error" role="alert">
+      <span>Rejani yuklab bo&apos;lmadi: {message}</span>
+      <button className="link-btn" onClick={onRetry}>
+        Qayta urinish
+      </button>
     </div>
   );
 }

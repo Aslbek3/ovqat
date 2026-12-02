@@ -45,6 +45,7 @@ export default function StatsView() {
   useEffect(() => {
     if (!month) return;
     setData(null);
+    setError("");
     api<StatsDTO>(`/api/stats?month=${month}`)
       .then(setData)
       .catch((e: Error) => setError(e.message));

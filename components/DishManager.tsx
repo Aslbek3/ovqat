@@ -89,6 +89,12 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
   const save = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!form || saving) return;
+    if (baseEditable && (!form.category || form.meals.length === 0)) {
+      setSheetTab("main");
+      setError(!form.category ? "Ovqat turini tanlang" : "Kamida bitta mahalni tanlang");
+      hapticNotify("error");
+      return;
+    }
     setSaving(true);
     setError("");
     try {
@@ -193,7 +199,7 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
         <div className="empty-state">
           <div className="empty-illus" aria-hidden>{query ? "🔍" : tab === "fav" ? "❤️" : tab === "hidden" ? "🙈" : "📋"}</div>
           <p className="stage-title">{query ? "Hech narsa topilmadi" : tab === "fav" ? "Sevimlilar hali yo'q" : tab === "hidden" ? "Yemaydiganlar yo'q" : "Ro'yxat bo'sh"}</p>
-          <p className="muted">{query ? "Boshqa so'z bilan qidirib ko'ring" : tab === "fav" ? "Ro'yxatdagi 🤍 ni bosing — bu faqat sizning belgingiz" : tab === "hidden" ? "Kartadagi 🚫 bosilgan ovqatlar shu yerda — ularni qaytarish mumkin" : "“+ Qo'shish” bilan birinchi ovqatni qo'shing"}</p>
+          <p className="muted">{query ? "Boshqa so'z bilan qidirib ko'ring" : tab === "fav" ? "Ro'yxatdagi ♡ ni bosing — bu faqat sizning belgingiz" : tab === "hidden" ? "Kartadagi 🚫 bosilgan ovqatlar shu yerda — ularni qaytarish mumkin" : "“+ Qo'shish” bilan birinchi ovqatni qo'shing"}</p>
         </div>
       )}
 
@@ -206,7 +212,12 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
               <span className="row-emoji" aria-hidden>{cat?.emoji}</span>
               <span className="row-main">
                 <span className="row-title">
-                  {d.name} {season && <span title={season.label}>{season.emoji}</span>}
+                  <span className="dish-name-text">{d.name}</span>{" "}
+                  {season && (
+                    <span className="season-badge" role="img" aria-label={`Mavsum: ${season.label}`}>
+                      {season.emoji} {season.label}
+                    </span>
+                  )}
                   {d.isOwn && <span className="tag-own">o&apos;zimizniki</span>}
                   {d.hasOverride && <span className="tag-own">✏️ o&apos;zgartirilgan</span>}
                 </span>
@@ -225,8 +236,8 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
                 (d.isHidden ? (
                   <button className="mini-btn" onClick={() => patch(d, { isHidden: false })}>Qaytarish</button>
                 ) : (
-                  <button className="icon-btn" aria-pressed={d.isFavorite} aria-label={d.isFavorite ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"} onClick={() => patch(d, { isFavorite: !d.isFavorite })}>
-                    {d.isFavorite ? "❤️" : "🤍"}
+                  <button className="icon-btn" aria-pressed={d.isFavorite} data-on={d.isFavorite} aria-label={d.isFavorite ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"} onClick={() => patch(d, { isFavorite: !d.isFavorite })}>
+                    {d.isFavorite ? "❤️" : "♡"}
                   </button>
                 ))}
             </li>
@@ -238,7 +249,7 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
         <div className="sheet-backdrop" onClick={() => setForm(null)}>
           <form className="sheet" onSubmit={save} onClick={(e) => e.stopPropagation()}>
             <div className="sheet-head">
-              <h2>{form.id ? (baseEditable ? "Tahrirlash" : form.name) : "Yangi ovqat"}</h2>
+              <h2 className="sheet-title">{form.id ? (baseEditable ? "Tahrirlash" : form.name) : "Yangi ovqat"}</h2>
               <button type="button" className="icon-btn" aria-label="Yopish" onClick={() => setForm(null)}>✕</button>
             </div>
 
@@ -266,11 +277,11 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
               <>
                 <label className="label" htmlFor="dish-name">Nomi</label>
                 <input id="dish-name" className="input" value={form.name} maxLength={60} placeholder="Masalan: Mastava" onChange={(e) => setForm({ ...form, name: e.target.value })} required />
-                <p className="label">Turi</p>
-                <div className="chips">
+                <p className="label">Turi <span className="req" aria-hidden>*</span></p>
+                <div className="chips" role="group" aria-label="Turi">
                   {CATEGORIES.map((c) => <Chip key={c.key} active={form.category === c.key} onClick={() => setForm({ ...form, category: c.key })}>{c.emoji} {c.label}</Chip>)}
                 </div>
-                <p className="label">Mahal (bir nechta bo&apos;lishi mumkin)</p>
+                <p className="label">Mahal (bir nechta bo&apos;lishi mumkin) <span className="req" aria-hidden>*</span></p>
                 <div className="chips">
                   {MEALS.map((m) => <Chip key={m.key} active={form.meals.includes(m.key)} onClick={() => setForm({ ...form, meals: toggle(form.meals, m.key) })}>{m.emoji} {m.label}</Chip>)}
                 </div>
@@ -291,7 +302,7 @@ export default function DishManager({ scope = "group" }: { scope?: "group" | "ca
               </>
             )}
 
-            {error && <p className="error">{error}</p>}
+            {error && <p className="error" role="alert">{error}</p>}
             <div className="sheet-actions">
               <button type="submit" className="btn btn-primary btn-xl" disabled={saving}>{saving ? "Saqlanmoqda…" : "Saqlash"}</button>
               {form.id && baseEditable && <button type="button" className="btn btn-danger" onClick={remove}>O&apos;chirish</button>}

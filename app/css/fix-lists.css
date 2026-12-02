@@ -1,0 +1,52 @@
+/* UX tuzatishlar: ro'yxat/oila/bozorlik/menyu ekranlari (globals.css'dan KEYIN import qilinadi) */
+
+/* Pastki menyu: 11px -> 12px, faol tab aniq ko'rinadi */
+.bottom-nav .nav-item { font-size: 12px; position: relative; }
+.bottom-nav .nav-item.active { font-weight: 800; }
+.bottom-nav .nav-item.active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 28%;
+  right: 28%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--c-accent);
+}
+
+/* Bozorlik: qo'shish formasi */
+.shop-add { gap: 8px; padding: 12px; }
+.shop-add-row { gap: 8px; }
+.shop-add .input { min-height: 48px; }
+.shop-add .amount-input { width: 92px; }
+.shop-add-btn { flex-shrink: 0; min-width: 48px; min-height: 48px; padding: 0 14px; white-space: nowrap; }
+.shop-add-btn:disabled { opacity: 0.55; }
+.shop-all-done { text-align: center; font-weight: 700; padding: 14px 0; color: var(--c-ok); }
+.shop-clear { min-height: 44px; display: inline-flex; align-items: center; }
+/* Miqdor: baqiriq emas, ikkilamchi */
+.check-row .amount { color: var(--c-hint); font-weight: 600; font-size: 14px; }
+.check-row { min-height: 56px; }
+
+/* Haftalik menyu */
+.week-row { padding-right: 4px; }
+.week-row .icon-btn { width: 48px; height: 48px; }
+.week-actions .btn { flex: 1; }
+.week-day b { font-size: 14px; }
+
+/* Menyu: qo'shimchalar bo'limi yig'iladi */
+.ex-toggle { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: 1; text-align: left; }
+.ex-toggle .group-title { padding-left: 4px; }
+.ex-mgr .link-btn { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* Oila */
+.member-tools { gap: 10px; padding: 0 16px 10px; }
+.member-tools .mini-btn { min-height: 44px; padding: 0 14px; }
+.member-tools .danger-btn { margin-left: auto; }
+.invite-card .mini-btn { min-height: 44px; }
+.leave-zone { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--c-border); display: flex; flex-direction: column; }
+
+/* Statistika: uzun nomlar kesilmasin (2 qatorgacha) */
+.bar-label { white-space: normal; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; line-height: 1.25; }
+
+/* Onboarding / umumiy: "Orqaga" havolasi bosish uchun yetarli */
+.onboard-form .link-btn { min-height: 44px; display: inline-flex; align-items: center; }

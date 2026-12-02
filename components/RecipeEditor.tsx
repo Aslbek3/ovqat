@@ -80,6 +80,7 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
       </select>
 
       <p className="label">Masalliqlar ({value.items.length})</p>
+      {value.items.length === 0 && <p className="muted small">Hali masalliq yo&apos;q — pastdagi tugma bilan qo&apos;shing.</p>}
       <div className="edit-list">
         {value.items.map((it, i) => (
           <div key={it.key} className="edit-item">
@@ -128,6 +129,7 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
       </button>
 
       <p className="label">Qadamlar ({value.steps.length})</p>
+      {value.steps.length === 0 && <p className="muted small">Hali qadam yo&apos;q — tartib bilan yozing.</p>}
       <div className="edit-list">
         {value.steps.map((st, i) => (
           <div key={st.key} className="edit-item">

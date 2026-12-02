@@ -1,23 +1,23 @@
 /* extras.css — dasturxon qo'shimchalari (eski dizayn, --c-* tokenlari). Prefiks: ex- */
 
-.ex-rows { display: flex; flex-direction: column; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px; padding: 2px 6px; }
+.ex-rows { display: flex; width: 100%; box-sizing: border-box; flex-direction: column; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 16px; padding: 2px 6px; }
 .ex-row { display: flex; align-items: center; min-height: 48px; }
 .ex-row + .ex-row { border-top: 1px solid var(--c-border); }
 .ex-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 4px; text-align: left; color: var(--c-text); }
 .ex-main:active { background: var(--c-chip); border-radius: 10px; }
 .ex-dot { width: 32px; height: 32px; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; font-size: 17px; line-height: 1; background: var(--c-chip); }
 .ex-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
-.ex-kind { font-size: 12px; font-weight: 700; color: var(--c-hint); }
+.ex-kind { font-size: 13px; font-weight: 700; color: var(--c-hint); }
 .ex-name { font-size: 15px; font-weight: 600; overflow-wrap: anywhere; }
 .ex-row.empty-row .ex-name { color: var(--c-hint); font-weight: 400; }
 .ex-chev { color: var(--c-hint); font-size: 20px; flex-shrink: 0; }
-.ex-btn { width: 40px; height: 40px; font-size: 16px; }
+.ex-btn { width: 44px; height: 44px; font-size: 18px; }
 .ex-btn:disabled { opacity: 0.4; }
 .ex-spin { display: inline-block; animation: ex-rot 0.9s linear infinite; }
 @keyframes ex-rot { to { transform: rotate(360deg); } }
 .ex-skel { display: block; height: 14px; width: 55%; border-radius: 6px; margin-top: 2px; }
 .ex-skel-dot { width: 32px; height: 32px; border-radius: 50%; flex-shrink: 0; }
-.ex-compact .ex-row, .ex-compact .ex-main { min-height: 44px; }
+.ex-compact .ex-row, .ex-compact .ex-main { min-height: 48px; }
 
 /* tanlash oynasi */
 .ex-pick-row { display: flex; align-items: center; }

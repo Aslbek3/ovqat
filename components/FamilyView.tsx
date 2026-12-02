@@ -19,7 +19,7 @@ export default function FamilyView() {
   const [group, setGroup] = useState<GroupDTO | null>(null);
   const [error, setError] = useState("");
   const [notify, setNotifyState] = useState<NotifyMode>(me.me!.notify);
-  const [copied, setCopied] = useState(false);
+  const [copied, setCopied] = useState<"ok" | "fail" | null>(null);
 
   const load = useCallback(() => api<GroupDTO>("/api/group").then(setGroup).catch((e: Error) => setError(e.message)), []);
   useEffect(() => {
@@ -48,9 +48,12 @@ export default function FamilyView() {
   const copy = async () => {
     try {
       await navigator.clipboard.writeText(group!.code);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1500);
-    } catch {}
+      setCopied("ok");
+      hapticNotify("success");
+    } catch {
+      setCopied("fail");
+    }
+    setTimeout(() => setCopied(null), 2000);
   };
 
   if (!group) return <div className="page">{error ? <p className="error">{error}</p> : <ListSkeleton rows={4} emoji={false} />}</div>;
@@ -67,7 +70,7 @@ export default function FamilyView() {
         <p className="label">Taklif</p>
         <div className="code-row">
           <span className="code-box" aria-label="Oila kodi">{group.code}</span>
-          <button className="mini-btn" onClick={copy}>{copied ? "Nusxalandi ✓" : "Nusxalash"}</button>
+          <button className="mini-btn" onClick={copy} aria-live="polite">{copied === "ok" ? "Nusxalandi ✓" : copied === "fail" ? "Nusxalab bo'lmadi" : "Nusxalash"}</button>
         </div>
         <button className="btn btn-primary btn-xl invite-btn" onClick={() => shareLink(group.inviteLink, `${group.name} oilasiga qo'shiling — Ovqat tanla`)}>
           📨 Taklif yuborish
@@ -104,9 +107,16 @@ export default function FamilyView() {
               </div>
               {isOwner && (
                 <div className="member-tools">
-                  <Chip active={m.role === "oshpaz"} onClick={() => act(() => api(`/api/members/${m.id}`, { method: "PATCH", body: { role: m.role === "oshpaz" ? "azo" : "oshpaz" } }))}>
-                    👩‍🍳 Oshpaz
-                  </Chip>
+                  <button
+                    className="mini-btn"
+                    onClick={async () => {
+                      const toCook = m.role !== "oshpaz";
+                      if (!toCook && !(await confirmDialog(m.isMe ? "Oshpazlikdan chiqsangiz, rejani o'zgartira olmaysiz. Davom etasizmi?" : `${m.name} oddiy a'zo bo'lib qoladi. Davom etasizmi?`))) return;
+                      act(() => api(`/api/members/${m.id}`, { method: "PATCH", body: { role: toCook ? "oshpaz" : "azo" } }));
+                    }}
+                  >
+                    {m.role === "oshpaz" ? "Oshpazlikdan olish" : "👩‍🍳 Oshpaz qilish"}
+                  </button>
                   {!m.isMe && (
                     <button
                       className="mini-btn danger-btn"
@@ -170,9 +180,11 @@ export default function FamilyView() {
           🗂️ Asosiy katalog (superadmin)
         </Link>
       )}
-      <button className="btn btn-danger" onClick={leave}>
-        Oiladan chiqish
-      </button>
+      <div className="leave-zone">
+        <button className="btn btn-danger" onClick={leave}>
+          Oiladan chiqish
+        </button>
+      </div>
     </div>
   );
 }

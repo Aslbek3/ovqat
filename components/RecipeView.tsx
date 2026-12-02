@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import CookMode from "./CookMode";
 import PlanSheet from "./PlanSheet";
+import PrimaryAction from "./PrimaryAction";
 import { useApp } from "./AppProvider";
 import { RecipeSkeleton } from "./Skeleton";
 import { categoryOf, type RecipeDTO } from "@/lib/constants";
@@ -23,12 +24,15 @@ export default function RecipeView({ id }: { id: number }) {
   const [cooking, setCooking] = useState(false);
   const [planning, setPlanning] = useState(false);
   const [plannedMsg, setPlannedMsg] = useState("");
+  const [actionError, setActionError] = useState("");
+  const [attempt, setAttempt] = useState(0);
 
   useEffect(() => {
+    setError("");
     api<RecipeDTO>(`/api/recipes/${id}`)
       .then(setData)
       .catch((e: Error) => setError(e.message));
-  }, [id]);
+  }, [id, attempt]);
 
   const goBack = () => (window.history.length > 1 ? router.back() : router.push("/"));
 
@@ -39,6 +43,9 @@ export default function RecipeView({ id }: { id: number }) {
     return (
       <div className="page">
         <p className="error">{error}</p>
+        <button className="btn btn-primary" onClick={() => setAttempt((n) => n + 1)}>
+          Qayta urinish
+        </button>
         <Link href="/" className="btn btn-secondary">
           ← Bosh sahifa
         </Link>
@@ -52,13 +59,14 @@ export default function RecipeView({ id }: { id: number }) {
   const doneCount = data.items.filter((it) => checked.has(it.id)).length;
 
   const setVerified = async (value: boolean) => {
+    setActionError("");
     setData({ ...data, dish: { ...dish, isVerified: value } });
     try {
       await api(`/api/dishes/${dish.id}`, { method: "PATCH", body: { isVerified: value } });
       if (value) hapticNotify("success");
     } catch (e) {
       setData({ ...data, dish: { ...dish, isVerified: !value } });
-      setError((e as Error).message);
+      setActionError((e as Error).message);
     }
   };
 
@@ -92,14 +100,15 @@ export default function RecipeView({ id }: { id: number }) {
         </p>
       )}
       {data.isOverride && <p className="muted small">✏️ Bu retsept oilangiz uchun o'zgartirilgan</p>}
+      {actionError && <p className="error">{actionError}</p>}
       {hasRecipe && (
         <div className="verify-row">
           {dish.isVerified ? (
             <>
               <span className="badge badge-ok">✅ Tekshirilgan</span>
               {isCook && (
-                <button className="link-btn small" onClick={() => setVerified(false)}>
-                  Bekor qilish
+                <button className="link-btn verify-undo" onClick={() => setVerified(false)}>
+                  Belgini olib tashlash
                 </button>
               )}
             </>
@@ -107,8 +116,8 @@ export default function RecipeView({ id }: { id: number }) {
             <>
               <span className="badge badge-warn">⚠️ Tekshirilmagan</span>
               {isCook && (
-                <button className="mini-btn" onClick={() => setVerified(true)}>
-                  Tekshirildi ✅
+                <button className="link-btn verify-do" onClick={() => setVerified(true)}>
+                  Tekshirdim, to&apos;g&apos;ri
                 </button>
               )}
             </>
@@ -210,21 +219,21 @@ export default function RecipeView({ id }: { id: number }) {
                 📅 Rejaga qo&apos;shish
               </button>
             )}
-            {data.steps.length > 0 && (
-              <button
-                className="btn btn-primary btn-xxl"
-                onClick={() => {
-                  hapticImpact("medium");
-                  setCooking(true);
-                }}
-              >
-                👨‍🍳 Pishirishni boshlash
-              </button>
-            )}
             <button className="btn btn-secondary btn-xl" onClick={() => openExternal(youtubeSearchUrl(dish.name))}>
               ▶️ YouTube&apos;da ko&apos;rish
             </button>
           </div>
+          {data.steps.length > 0 && (
+            <PrimaryAction
+              sticky
+              visible={!cooking && !planning}
+              text="👨‍🍳 Pishirishni boshlash"
+              onClick={() => {
+                hapticImpact("medium");
+                setCooking(true);
+              }}
+            />
+          )}
         </>
       )}
 

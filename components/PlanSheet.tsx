@@ -54,6 +54,7 @@ export default function PlanSheet({
   useEffect(() => bindTgBackButton(true, onClose), [onClose]);
 
   const save = async () => {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {

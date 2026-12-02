@@ -98,6 +98,7 @@ export default function Onboarding({ onDone }: { onDone: () => void }) {
             autoFocus
             onChange={(e) => { setCode(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "")); setPreview(null); }}
           />
+          {code.length > 0 && code.length < 6 && !error && <p className="muted small">Kod 6 ta harf va raqamdan iborat ({code.length}/6)</p>}
           {preview && (
             <p className="notice">
               <span><b>{preview.name}</b> — {preview.members} a&apos;zo</span>

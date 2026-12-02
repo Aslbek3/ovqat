@@ -39,7 +39,7 @@ const RELAX_LABEL: Record<RelaxKey, string> = {
 
 const REEL_MS = 600;
 
-export default function Picker({ onPlanned, before }: { onPlanned?: () => void; before?: React.ReactNode }) {
+export default function Picker({ onPlanned, before, after }: { onPlanned?: () => void; before?: React.ReactNode; after?: React.ReactNode }) {
   const [session, setSession] = useState<SessionState | null>(null);
   const sessionRef = useRef<SessionState | null>(null);
   const [planFor, setPlanFor] = useState<PickedDish | null>(null);
@@ -63,6 +63,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
   const [toast, setToast] = useState<ToastData | null>(null);
   const [banner, setBanner] = useState<string | null>(null);
   const busy = useRef(false);
+  const stageRef = useRef<HTMLElement>(null);
 
   const commit = (s: SessionState) => {
     sessionRef.current = s;
@@ -92,6 +93,12 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
       .then((d) => (names.current = d.filter((x) => !x.isHidden).map((x) => x.name)))
       .catch(() => {});
   }, []);
+
+  // Natija (yoki "topilmadi") chiqqanda uni ko'rinadigan joyga silliq surib keltiramiz
+  useEffect(() => {
+    if (phase !== "result" && phase !== "empty") return;
+    stageRef.current?.scrollIntoView({ behavior: prefersReducedMotion() ? "auto" : "smooth", block: "start" });
+  }, [phase, dish?.id]);
 
   const showToast = (text: string, onUndo?: () => void) => setToast({ id: Date.now(), text, onUndo });
 
@@ -278,7 +285,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
       <PageHead banner={banner} />
       {before}
 
-      <section className={`stage stage-${phase}`} aria-live="polite">
+      <section ref={stageRef} className={`stage stage-${phase}`} aria-live="polite">
         {phase === "idle" && (
           <div className="stage-idle">
             <div className="big-emoji" aria-hidden>
@@ -299,7 +306,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
 
         {phase === "result" && dish && (
           <ResultCard
-            key={dish.id}
+            key={`card-${dish.id}`}
             dish={dish}
             poolSize={poolSize}
             onAccept={accept}
@@ -309,7 +316,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
           />
         )}
         {phase === "result" && dish && (
-          <ExtrasRows key={dish.id} value={extras} onChange={setExtras} dishId={dish.id} meal={f.meals[0] ?? mealNow()} />
+          <ExtrasRows key={`extras-${dish.id}`} value={extras} onChange={setExtras} dishId={dish.id} meal={f.meals[0] ?? mealNow()} />
         )}
 
         {phase === "empty" && (
@@ -344,7 +351,7 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
       <div className="actions">
         {phase === "result" ? (
           <div className="action-row">
-            <button className="btn btn-secondary btn-xl" onClick={() => spin()}>
+            <button className="btn btn-secondary btn-xl" onClick={() => spin()} disabled={phase !== "result"}>
               Boshqasi 🔄
             </button>
             <button className="btn btn-primary btn-xl" onClick={accept}>
@@ -453,6 +460,8 @@ export default function Picker({ onPlanned, before }: { onPlanned?: () => void; 
           </div>
         )}
       </section>
+
+      {after}
 
       {planFor && <PlanSheet dish={planFor} defaultMeal={f.meals[0]} initialExtras={extras} onClose={() => setPlanFor(null)} onSaved={planned} />}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}

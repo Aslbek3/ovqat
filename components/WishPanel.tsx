@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import PlanSheet, { type PlanResult } from "./PlanSheet";
 import { categoryOf, type DishDTO } from "@/lib/constants";
 import { api, normalize } from "@/lib/client";
-import { hapticNotify } from "@/lib/telegram";
+import { bindTgBackButton, hapticNotify } from "@/lib/telegram";
 import type { WishDTO } from "@/lib/types";
 
 /** "Xohlanganlar" ro'yxati + "🙋 Men buni xohlayman" (hamma a'zo). Oshpaz xohlangan ovqatni rejaga qo'sha oladi. */
@@ -40,9 +40,12 @@ export default function WishPanel({ canPlan, onPlanned }: { canPlan: boolean; on
 
   return (
     <section className="group wish-panel">
-      <h2 className="group-title row-between">
-        <span>🙋 Xohlanganlar</span>
-      </h2>
+      <div className="wish-head">
+        <h2 className="group-title">🙋 Xohlanganlar</h2>
+        <button className="mini-btn wish-add" onClick={() => setPicking(true)}>
+          ＋ Men xohlayman
+        </button>
+      </div>
       {error && <p className="error">{error}</p>}
       {wishes && wishes.length > 0 && (
         <ul className="list">
@@ -69,10 +72,7 @@ export default function WishPanel({ canPlan, onPlanned }: { canPlan: boolean; on
           ))}
         </ul>
       )}
-      {wishes && wishes.length === 0 && <p className="muted small wish-empty">Hozircha so&apos;rov yo&apos;q.</p>}
-      <button className="btn btn-soft want-btn" onClick={() => setPicking(true)}>
-        🙋 Men buni xohlayman
-      </button>
+      {wishes && wishes.length === 0 && <p className="muted small wish-empty">Hozircha so&apos;rov yo&apos;q — xohlagan ovqatingizni qo&apos;shing.</p>}
 
       {picking && <DishPicker onPick={wish} onClose={() => setPicking(false)} />}
       {planFor && (
@@ -93,6 +93,7 @@ export default function WishPanel({ canPlan, onPlanned }: { canPlan: boolean; on
 function DishPicker({ onPick, onClose }: { onPick: (id: number) => void; onClose: () => void }) {
   const [dishes, setDishes] = useState<DishDTO[] | null>(null);
   const [q, setQ] = useState("");
+  useEffect(() => bindTgBackButton(true, onClose), [onClose]);
   useEffect(() => {
     api<DishDTO[]>("/api/dishes")
       .then(setDishes)

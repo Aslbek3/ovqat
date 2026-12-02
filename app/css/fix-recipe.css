@@ -1,0 +1,73 @@
+/* UX tuzatishlari: retsept, pishirish rejimi, ovqatlar ro'yxati, tahrirlagich (ko'rinish o'zgarmagan) */
+
+/* --- Retsept: tekshiruv holati (bitta nazorat) --- */
+.recipe .verify-row { gap: 6px 12px; }
+.recipe .verify-row .badge { padding: 4px 10px; font-size: 13px; }
+.recipe .verify-row .badge-ok { font-weight: 600; }
+.recipe .verify-row .link-btn { min-height: 44px; display: inline-flex; align-items: center; padding: 0 4px; align-self: center; }
+.recipe .verify-undo { color: var(--c-hint); font-weight: 500; }
+.recipe-title { overflow-wrap: anywhere; }
+
+/* --- Masalliqlar: miqdor tinch rangda, tugma/narxga o'xshamasin --- */
+.recipe .check-row .row-title { font-weight: 600; min-width: 0; overflow-wrap: anywhere; }
+.recipe .check-row .amount {
+  color: var(--c-text);
+  opacity: 0.78;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: normal;
+  text-align: right;
+  max-width: 45%;
+}
+.recipe .check-row.done .row-title,
+.recipe .check-row.done .amount { color: var(--c-hint); opacity: 0.7; text-decoration: line-through; }
+.recipe .check-row { min-height: 52px; }
+
+/* --- Asosiy amal: pastki menyu ustida qotib turadi --- */
+.primary-action-sticky,
+.recipe > .primary-action-sticky {
+  position: sticky;
+  bottom: calc(var(--nav-h) + 10px + env(safe-area-inset-bottom));
+  z-index: 15;
+  padding: 10px 0 2px;
+  background: linear-gradient(to bottom, transparent, var(--c-bg) 28%);
+}
+.primary-action-sticky .btn-xxl { min-height: 60px; font-size: 20px; border-radius: 18px; }
+
+/* --- Pishirish rejimi --- */
+.cook-timer-chip { min-height: 44px; }
+.cook-timer-actions .btn { min-height: 52px; }
+.cook-nav .btn { min-height: 56px; }
+.cook-nav .btn:disabled { opacity: 0.4; }
+.cook-text { overflow-wrap: anywhere; }
+
+/* --- Ovqatlar ro'yxati --- */
+.dish-row .row-title { overflow-wrap: anywhere; min-width: 0; }
+.season-badge {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-size: 12px; font-weight: 600; color: var(--c-hint);
+  background: var(--c-chip); border-radius: 999px; padding: 1px 8px; vertical-align: middle;
+}
+.dish-row .mini-btn { min-height: 44px; padding: 0 14px; }
+.dish-row .icon-btn[aria-pressed] {
+  border: 1.5px solid var(--c-border);
+  color: var(--c-hint);
+  font-size: 22px;
+  line-height: 1;
+}
+.dish-row .icon-btn[data-on="true"] {
+  background: color-mix(in srgb, #e5484d 14%, var(--c-surface));
+  border-color: color-mix(in srgb, #e5484d 45%, transparent);
+}
+.segment { min-height: 44px; }
+
+/* --- Varaq (sheet) va formalar --- */
+.sheet-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+.req { color: var(--c-danger); }
+.sheet .error { margin-top: 4px; }
+
+/* --- Retsept tahrirlagichi: tugmalar 44px, qator o'raladi --- */
+.recipe-editor .tool { width: 44px; height: 44px; }
+.recipe-editor .edit-item-row { flex-wrap: wrap; }
+.recipe-editor .unit-select { min-width: 110px; }
+.recipe-editor .row-tools { margin-left: auto; }

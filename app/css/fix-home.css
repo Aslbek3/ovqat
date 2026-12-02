@@ -1,0 +1,48 @@
+/* fix-home.css — bosh sahifa UX tuzatishlari (dizayn o'zgarmagan, faqat nuqsonlar) */
+
+/* Natija bbosqichi: karta va qo'shimchalar ustun bo'lib, to'liq kenglikda (grid markazlash ExtrasRows'ni toraytirardi) */
+.stage.stage-result {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  text-align: center;
+}
+.stage.stage-result .swipe-wrap,
+.stage.stage-result .ex-rows { width: 100%; }
+.stage.stage-result .ex-rows { text-align: left; }
+
+/* Natijaga skroll qilinganda tepada joy qolsin */
+.stage { scroll-margin-top: 12px; }
+
+/* Bo'sh (idle) holat — ixcham, tugma tezroq ko'rinsin */
+.stage.stage-idle { min-height: 0; padding: 18px; }
+.stage.stage-idle .big-emoji { font-size: 44px; margin-bottom: 2px; }
+.stage.stage-idle .stage-title { font-size: 20px; }
+
+/* Natija kartasi: bosish nishonlari >= 44px */
+.dish-card .ings-toggle { min-height: 44px; }
+.dish-card .recipe-btn { justify-content: center; }
+.stage.stage-result .dish-card { min-height: 0; }
+
+/* Bugungi reja kartasi */
+.plan-top .plan-share { margin-left: auto; width: 44px; height: 44px; }
+.plan-top .plan-x { margin-left: 0; width: 44px; height: 44px; }
+.plan-top .badge + .plan-share { margin-left: auto; }
+.plan-card .vote-row { margin-top: 2px; }
+.plan-card .voters { flex-direction: row; flex-wrap: wrap; gap: 4px 14px; margin-top: 0; text-transform: none; }
+.plan-card .ready-btn { margin-top: 6px; }
+
+/* Xohlanganlar: ixcham sarlavha + kichik tugma */
+.wish-panel { gap: 6px; }
+.wish-panel .wish-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 44px; }
+.wish-panel .wish-add { min-height: 44px; padding: 0 14px; }
+.wish-panel .mini-btn,
+.dish-row .mini-btn { min-height: 44px; }
+.wish-panel .wish-empty { margin: 0; padding: 0 4px; }
+.load-error { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.load-error .link-btn { flex-shrink: 0; min-height: 44px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .dish-card, .plan-card { animation: none; }
+}

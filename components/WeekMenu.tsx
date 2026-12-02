@@ -43,7 +43,7 @@ export default function WeekMenu() {
     if (isCook) generate("kechki");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!isCook) return <div className="page"><p className="error">Haftalik menyu faqat oshpazlar uchun</p></div>;
+  if (!isCook) return <div className="page"><p className="error">Haftalik menyu faqat oshpazlar uchun. Rejani oilaning oshpazi tuzadi.</p></div>;
 
   /** Bitta kunni almashtirish: hafta ichidagi boshqa tanlanganlar chiqmaydi */
   const swap = async (i: number) => {
@@ -112,6 +112,7 @@ export default function WeekMenu() {
       {error && <p className="error">{error}</p>}
       {saved && <p className="notice"><span>{saved}</span></p>}
 
+      {!days && !error && <p className="muted small center" aria-busy="true">Menyu tuzilmoqda…</p>}
       <ul className="list">
         {(days ?? []).map((d, i) => {
           const old = existing.get(d.date);
@@ -126,11 +127,11 @@ export default function WeekMenu() {
                 <span className="row-title">{d.dish ? <>{cat?.emoji} {d.dish.name}</> : "Variant topilmadi"}</span>
                 <span className="muted small">
                   {d.dish ? `⏱ ${d.dish.cookTime} daq` : ""}
-                  {old && ` · ${old.status === "tayyor" ? "✅ tayyor" : `hozir: ${old.dishName} (almashadi)`}`}
+                  {old && ` · ${old.status === "tayyor" ? "✅ tayyor" : `Rejada: ${old.dishName} — almashtiriladi`}`}
                   {d.dish && d.dish.dislikedBy.length > 0 && ` · ⚠️ ${d.dish.dislikedBy.join(", ")} yemaydi`}
                 </span>
               </div>
-              <button className="icon-btn" aria-label={`${d.date} kunini almashtirish`} onClick={() => swap(i)}>
+              <button className="icon-btn" aria-label={`${weekdayName(d.date)} uchun boshqa ovqat tanlash`} title="Boshqa ovqat" onClick={() => swap(i)}>
                 🔄
               </button>
             </li>
@@ -138,12 +139,14 @@ export default function WeekMenu() {
         })}
       </ul>
 
-      <button className="btn btn-soft" onClick={() => generate()} disabled={busy}>
-        🎲 Qaytadan yaratish
-      </button>
-      <button className="btn btn-soft" onClick={share} disabled={busy}>
-        📤 Ulashish
-      </button>
+      <div className="action-row week-actions">
+        <button className="btn btn-soft" onClick={() => generate()} disabled={busy}>
+          🎲 Qaytadan
+        </button>
+        <button className="btn btn-soft" onClick={share} disabled={busy}>
+          📤 Ulashish
+        </button>
+      </div>
       <PrimaryAction text="Menyuni saqlash" onClick={save} loading={busy} disabled={!days || days.every((d) => !d.dish)} />
       <p className="muted small center">Saqlangan kunlar o&apos;z kunida «Bosh sahifa»da reja bo&apos;lib ko&apos;rinadi ({relativeDayLabel(dayKey(new Date()))}dan boshlab).</p>
     </div>

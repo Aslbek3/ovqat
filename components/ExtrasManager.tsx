@@ -12,6 +12,8 @@ export default function ExtrasManager() {
   const [items, setItems] = useState<ExtraDTO[] | null>(null);
   const [error, setError] = useState("");
   const [adding, setAdding] = useState(false);
+  const [open, setOpen] = useState(false);
+  const [all, setAll] = useState(false);
   const [name, setName] = useState("");
   const [season, setSeason] = useState<SeasonKey>("hamma");
   const [price, setPrice] = useState<PriceLevel>(2);
@@ -66,21 +68,30 @@ export default function ExtrasManager() {
   const info = extraKindOf(kind);
   const own = (items ?? []).filter((x) => x.isOwn);
   const catalog = (items ?? []).filter((x) => !x.isOwn);
+  const full = [...own, ...catalog];
+  const CAP = 6;
+  const shown = all ? full : full.slice(0, CAP);
 
   return (
     <section className="group ex-mgr" aria-label="Qo'shimchalar">
       <div className="row-between">
-        <h2 className="group-title">Qo&apos;shimchalar</h2>
-        {!adding && (
+        <button className="ex-toggle" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+          <span className="group-title">Qo&apos;shimchalar</span>
+          <span className="muted small">{open ? "Yopish ▴" : "Ko'rsatish ▾"}</span>
+        </button>
+        {open && !adding && (
           <button className="link-btn" onClick={() => setAdding(true)}>
             ➕ Qo&apos;shish
           </button>
         )}
       </div>
+      {!open && <p className="muted small">Ichimlik, meva va desertlar ro&apos;yxati: ko&apos;ring yoki o&apos;zingiznikini qo&apos;shing.</p>}
 
+      {open && (
+        <>
       <div className="segments" role="tablist">
         {EXTRA_KINDS.map((k) => (
-          <button key={k.key} role="tab" aria-selected={kind === k.key} className={`segment${kind === k.key ? " active" : ""}`} onClick={() => setKind(k.key)}>
+          <button key={k.key} role="tab" aria-selected={kind === k.key} className={`segment${kind === k.key ? " active" : ""}`} onClick={() => { setKind(k.key); setAll(false); }}>
             {k.emoji} {k.label}
           </button>
         ))}
@@ -128,7 +139,7 @@ export default function ExtrasManager() {
         <p className="muted small">Hali hech narsa yo&apos;q</p>
       ) : (
         <ul className="list">
-          {[...own, ...catalog].map((x) => (
+          {shown.map((x) => (
             <li key={x.id} className={`row${x.isHidden ? " ex-dim" : ""}`}>
               <span className="row-emoji" aria-hidden>
                 {x.emoji || info?.emoji}
@@ -145,6 +156,13 @@ export default function ExtrasManager() {
             </li>
           ))}
         </ul>
+      )}
+      {full.length > CAP && (
+        <button className="link-btn" onClick={() => setAll((v) => !v)}>
+          {all ? "Kamroq ko'rsatish" : `Hammasini ko'rish (${full.length})`}
+        </button>
+      )}
+        </>
       )}
     </section>
   );
