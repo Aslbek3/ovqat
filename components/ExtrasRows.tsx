@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, RefreshCw, X } from "lucide-react";
 import { EXTRA_KINDS, type ExtraKind } from "@/lib/constants";
 import { api } from "@/lib/client";
 import { hapticImpact } from "@/lib/telegram";
 import type { ExtraDTO, PlanExtraDTO } from "@/lib/types";
 import ExtraPicker from "./ExtraPicker";
-import { catClass } from "./ui";
 
 export type ExtraLike = ExtraDTO | PlanExtraDTO;
 export type ExtrasValue = { drink: ExtraLike | null; fruit: ExtraLike | null; dessert: ExtraLike | null };
@@ -120,25 +118,27 @@ export default function ExtrasRows({
         const e = value[FIELD_OF[k.key]];
         const busy = loading[k.key];
         return (
-          <div key={k.key} className={`ex-row${e ? "" : " empty"}`}>
+          <div key={k.key} className={`ex-row${e ? "" : " empty-row"}`}>
             <button
               type="button"
               className="ex-main"
               aria-label={`${k.label}: ${e ? e.name : "tanlanmagan"}. O'zgartirish`}
               onClick={() => setPicker(k.key)}
             >
-              <span className={`ex-dot ${catClass(k.key)}`} aria-hidden>
+              <span className="ex-dot" aria-hidden>
                 {e?.emoji || k.emoji}
               </span>
               <span className="ex-text">
                 <span className="ex-kind">{k.label}</span>
                 {busy && !e ? <span className="skel ex-skel" aria-hidden /> : <span className="ex-name">{e ? e.name : "Tanlanmagan"}</span>}
               </span>
-              <ChevronRight className="ico ex-chev" aria-hidden />
+              <span className="ex-chev" aria-hidden>
+                ›
+              </span>
             </button>
             <button
               type="button"
-              className="ex-btn"
+              className="icon-btn ex-btn"
               aria-label={`${k.label}ni qayta taklif qilish`}
               disabled={!dishId || busy}
               onClick={() => {
@@ -147,11 +147,13 @@ export default function ExtrasRows({
                 void suggest([k.key]);
               }}
             >
-              <RefreshCw className={`ico${busy ? " ex-spin" : ""}`} aria-hidden />
+              <span className={busy ? "ex-spin" : undefined} aria-hidden>
+                🔄
+              </span>
             </button>
             {e && (
-              <button type="button" className="ex-btn" aria-label={`${k.label}ni olib tashlash`} onClick={() => set(k.key, null)}>
-                <X className="ico" aria-hidden />
+              <button type="button" className="icon-btn ex-btn" aria-label={`${k.label}ni olib tashlash`} onClick={() => set(k.key, null)}>
+                ✕
               </button>
             )}
           </div>

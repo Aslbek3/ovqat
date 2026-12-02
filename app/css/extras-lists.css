@@ -1,0 +1,22 @@
+/* Qo'shimchalar menejeri (oshpaz) — eski dizayn tokenlari */
+.ex-mgr {
+  margin-top: 8px;
+}
+.ex-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  background: var(--c-surface);
+  border: 1px solid var(--c-border);
+  border-radius: var(--radius);
+  padding: 12px;
+}
+.ex-form-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.ex-dim {
+  opacity: 0.55;
+}

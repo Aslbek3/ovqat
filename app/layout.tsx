@@ -1,20 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Onest, Unbounded } from "next/font/google";
 import Script from "next/script";
 import { Suspense } from "react";
 import "./globals.css";
-import "./css/shell.css";
-import "./css/home.css";
-import "./css/recipe.css";
-import "./css/lists.css";
 import "./css/extras.css";
+import "./css/extras-lists.css";
 import TelegramInit from "@/components/TelegramInit";
 import AppProvider from "@/components/AppProvider";
 import BottomNav from "@/components/BottomNav";
-
-// Shriftlar next/font bilan build vaqtida yuklab olinib, o'zimizda (self-hosted) saqlanadi
-const display = Unbounded({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-unbounded", display: "swap" });
-const body = Onest({ subsets: ["latin", "latin-ext", "cyrillic"], variable: "--font-onest", display: "swap" });
 
 export const metadata: Metadata = {
   title: "Ovqat tanla",
@@ -29,14 +21,14 @@ export const viewport: Viewport = {
   userScalable: false,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f5efe3" },
-    { media: "(prefers-color-scheme: dark)", color: "#1b1611" },
+    { media: "(prefers-color-scheme: light)", color: "#fbf6f0" },
+    { media: "(prefers-color-scheme: dark)", color: "#17130f" },
   ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="uz" className={`${display.variable} ${body.variable}`}>
+    <html lang="uz">
       <body>
         <TelegramInit />
         <main className="app">

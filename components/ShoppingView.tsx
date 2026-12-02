@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useState } from "react";
-import { Check, Plus } from "lucide-react";
 import { ListSkeleton } from "./Skeleton";
 import { useApp } from "./AppProvider";
 import { api } from "@/lib/client";
@@ -73,59 +72,63 @@ export default function ShoppingView() {
 
   const Row = ({ it }: { it: ShopItemDTO }) => (
     <li>
-      <label className={`ls-check${it.bought ? " done" : ""}`}>
+      <label className={`row check-row${it.bought ? " done" : ""}`}>
         <input type="checkbox" checked={it.bought} onChange={() => toggle(it)} />
-        <span className="ls-box" aria-hidden><Check className="ico" /></span>
-        <span className="ls-main">
-          <span className="ls-title">{it.name}</span>
-          {it.bought && it.boughtByName && <span className="ls-sub">Olindi — {it.boughtByName}</span>}
+        <span className="check-box" aria-hidden />
+        <span className="row-main">
+          <span className="row-title">{it.name}</span>
+          {it.bought && it.boughtByName && <span className="muted small">Olindi — {it.boughtByName}</span>}
         </span>
-        <span className="ls-amount">{formatAmount(it.amount, it.unit)}</span>
+        <span className="amount">{formatAmount(it.amount, it.unit)}</span>
       </label>
     </li>
   );
 
   return (
     <div className="page">
-      <header className="ls-head">
-        <div>
-        <h1>Bozorlik</h1>
-        {items && <p className="ls-hint">{todo.length} ta olish kerak{done.length ? ` · ${done.length} ta olingan` : ""}</p>}
-        </div>
+      <header className="page-head">
+        <h1>🛒 Bozorlik</h1>
+        {items && <p className="muted small">{todo.length} ta olish kerak{done.length ? ` · ${done.length} ta olingan` : ""}</p>}
       </header>
-      {error && <p className="ls-error">{error}</p>}
+      {error && <p className="error">{error}</p>}
       {!items && !error && <ListSkeleton rows={6} emoji={false} />}
 
       {isCook && (
-        <form className="ls-add" onSubmit={add}>
-          <input className="input ls-name" placeholder="Masalliq qo'shish…" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label="Masalliq nomi" />
-            <input className="input ls-amt" inputMode="decimal" placeholder="Miqdor" value={amount} disabled={unit === "ta'bga ko'ra"} onChange={(e) => setAmount(e.target.value)} aria-label="Miqdor" />
-            <select className="input ls-unit" value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Birlik">
+        <form className="shop-add" onSubmit={add}>
+          <input className="input" placeholder="Masalliq qo'shish…" value={name} maxLength={60} onChange={(e) => setName(e.target.value)} aria-label="Masalliq nomi" />
+          <div className="edit-item-row">
+            <input className="input amount-input" inputMode="decimal" placeholder="Miqdor" value={amount} disabled={unit === "ta'bga ko'ra"} onChange={(e) => setAmount(e.target.value)} aria-label="Miqdor" />
+            <select className="input unit-select" value={unit} onChange={(e) => setUnit(e.target.value)} aria-label="Birlik">
               {UNITS.map((u) => (
                 <option key={u} value={u}>{u}</option>
               ))}
             </select>
-            <button className="iconbtn" type="submit" aria-label="Qo'shish" disabled={busy || !name.trim()}>
-              <Plus className="ico" aria-hidden />
+            <button className="btn btn-primary" type="submit" disabled={busy || !name.trim()}>
+              +
             </button>
+          </div>
         </form>
       )}
 
       {items && items.length === 0 && (
-        <p className="ls-empty">Ro&apos;yxat bo&apos;sh. Rejaga ovqat qo&apos;shilganda masalliqlar shu yerga tushadi.</p>
+        <div className="empty-state">
+          <div className="empty-illus" aria-hidden>🛒</div>
+          <p className="stage-title">Ro&apos;yxat bo&apos;sh</p>
+          <p className="muted">Rejaga ovqat qo&apos;shilganda masalliqlar shu yerga avtomatik tushadi.</p>
+        </div>
       )}
-      {todo.length > 0 && <ul className="ls-list">{todo.map((it) => <Row key={it.key} it={it} />)}</ul>}
+      {todo.length > 0 && <ul className="list">{todo.map((it) => <Row key={it.key} it={it} />)}</ul>}
       {done.length > 0 && (
-        <section className="ls-section">
-          <div className="ls-section-head">
-            <h2 className="ls-eyebrow">Olinganlar</h2>
+        <section className="group">
+          <h2 className="group-title row-between">
+            <span>Olinganlar</span>
             {isCook && (
-              <button className="ls-text-btn" onClick={clear}>
+              <button className="link-btn" onClick={clear}>
                 Tozalash
               </button>
             )}
-          </div>
-          <ul className="ls-list">{done.map((it) => <Row key={it.key} it={it} />)}</ul>
+          </h2>
+          <ul className="list">{done.map((it) => <Row key={it.key} it={it} />)}</ul>
         </section>
       )}
     </div>

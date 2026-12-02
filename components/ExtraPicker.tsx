@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
-import { Hand, Heart, Plus, Search, X } from "lucide-react";
 import { extraKindOf, type ExtraKind } from "@/lib/constants";
 import { api, normalize } from "@/lib/client";
 import { hapticImpact } from "@/lib/telegram";
 import type { ExtraDTO } from "@/lib/types";
 import { useApp } from "./AppProvider";
-import { catClass } from "./ui";
 
 /** Qo'shimcha tanlash oynasi (pastdan chiqadi): qidiruv, sevimlilar tepada, yashirinlar xira, "xohlayman" */
 export default function ExtraPicker({
@@ -81,46 +79,51 @@ export default function ExtraPicker({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet ex-sheet" role="dialog" aria-label={info?.label} onClick={(e) => e.stopPropagation()}>
+      <div className="sheet" role="dialog" aria-label={info?.label} onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
-          <h2>{info?.label}</h2>
-          <button className="iconbtn" aria-label="Yopish" onClick={onClose}>
-            <X className="ico" />
+          <h2>
+            {info?.emoji} {info?.label}
+          </h2>
+          <button className="icon-btn" aria-label="Yopish" onClick={onClose}>
+            ✕
           </button>
         </div>
 
-        <label className="ex-search">
-          <Search className="ico" aria-hidden />
-          <input className="input" type="search" placeholder="Qidirish" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" />
-        </label>
+        <input className="input" type="search" placeholder="🔍 Qidirish…" value={q} onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" />
 
         {items === null ? (
-          <ul className="flat-list" aria-busy="true">
+          <ul className="list" aria-busy="true">
             {[0, 1, 2, 3].map((i) => (
-              <li key={i} className="ex-pick-row">
+              <li key={i} className="row">
                 <span className="skel ex-skel-dot" />
                 <span className="skel ex-skel" style={{ width: `${50 + i * 10}%` }} />
               </li>
             ))}
           </ul>
         ) : list.length === 0 ? (
-          <p className="ex-hint">{q ? "Topilmadi" : "Hali hech narsa yo'q"}</p>
+          <p className="muted center pad">{q ? "Topilmadi" : "Hali hech narsa yo'q"}</p>
         ) : (
-          <ul className="flat-list">
+          <ul className="list">
             {list.map((x) => (
               <li key={x.id} className={`ex-pick-row${x.isHidden ? " dim" : ""}${x.id === selectedId ? " sel" : ""}`}>
-                <button className="ex-pick-main" aria-pressed={x.id === selectedId} onClick={() => onPick(x)}>
-                  <span className={`ex-dot ${catClass(kind)}`} aria-hidden>
+                <button className="row row-btn" aria-pressed={x.id === selectedId} onClick={() => onPick(x)}>
+                  <span className="row-emoji" aria-hidden>
                     {x.emoji || info?.emoji}
                   </span>
-                  <span className="ex-text">
-                    <span className="ex-name">{x.name}</span>
-                    {x.wantedBy.length > 0 && <span className="ex-sub">Xohlaydi: {x.wantedBy.join(", ")}</span>}
+                  <span className="row-main">
+                    <span className="row-title">
+                      {x.name} {x.isFavorite && <span aria-label="Sevimli">❤️</span>}
+                    </span>
+                    {x.wantedBy.length > 0 && <span className="muted small">🙋 {x.wantedBy.join(", ")}</span>}
                   </span>
-                  {x.isFavorite && <Heart className="ico ex-fav" fill="currentColor" aria-label="Sevimli" />}
                 </button>
-                <button className={`iconbtn${x.wishedByMe ? " on" : ""}`} aria-pressed={x.wishedByMe} aria-label={x.wishedByMe ? "Xohlamayman" : "Xohlayman"} onClick={() => wish(x)}>
-                  <Hand className="ico" />
+                <button
+                  className={`icon-btn${x.wishedByMe ? " ex-on" : ""}`}
+                  aria-pressed={x.wishedByMe}
+                  aria-label={x.wishedByMe ? "Xohlamayman" : "Xohlayman"}
+                  onClick={() => wish(x)}
+                >
+                  🙋
                 </button>
               </li>
             ))}
@@ -139,13 +142,13 @@ export default function ExtraPicker({
               }}
             >
               <input className="input" placeholder="Nomi" maxLength={60} value={name} onChange={(e) => setName(e.target.value)} autoFocus aria-label="Yangi qo'shimcha nomi" />
-              <button className="hm-sm hm-tonal" type="submit" disabled={!name.trim() || busy}>
+              <button className="btn btn-primary" type="submit" disabled={!name.trim() || busy}>
                 Qo&apos;shish
               </button>
             </form>
           ) : (
-            <button className="hm-textbtn" onClick={() => setAdding(true)}>
-              <Plus className="ico" aria-hidden /> Yangi qo&apos;shish
+            <button className="btn btn-soft" onClick={() => setAdding(true)}>
+              + Yangi qo&apos;shish
             </button>
           ))}
       </div>

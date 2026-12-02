@@ -1,6 +1,5 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, ArrowRight, Bell, Check, Pause, Play, Timer, X } from "lucide-react";
 import { hapticImpact, hapticNotify, hapticSelect } from "@/lib/telegram";
 
 type Step = { id: number; text: string; minutes: number | null };
@@ -159,47 +158,47 @@ export default function CookMode({ name, steps, onClose }: { name: string; steps
   };
 
   return (
-    <div className="rc-cook" role="dialog" aria-modal="true" aria-label={`${name} — pishirish rejimi`}>
-      <div className="rc-cook-top">
-        <button className="iconbtn" aria-label="Yopish" onClick={onClose}>
-          <X className="ico" />
+    <div className="cook" role="dialog" aria-modal="true" aria-label={`${name} — pishirish rejimi`}>
+      <div className="cook-top">
+        <button className="icon-btn" aria-label="Yopish" onClick={onClose}>
+          ✕
         </button>
-        <span className="rc-cook-title">{name}</span>
-        <span className="rc-cook-count">
+        <span className="cook-title">{name}</span>
+        <span className="cook-count">
           {i + 1} / {steps.length}
         </span>
       </div>
-      <div className="rc-cook-progress" aria-hidden>
+      <div className="cook-progress" aria-hidden>
         <span style={{ transform: `scaleX(${(i + 1) / steps.length})` }} />
       </div>
 
       {timer && timer.step !== i && (
-        <button className="rc-cook-chip" onClick={() => setI(timer.step)}>
-          <Timer className="ico" aria-hidden /> {timer.step + 1}-qadam · {fmt(left)}
+        <button className="cook-timer-chip" onClick={() => setI(timer.step)}>
+          ⏱ {timer.step + 1}-qadam · {fmt(left)}
           {timer.pausedLeft !== null && " (pauza)"}
         </button>
       )}
 
-      <div className="rc-cook-body" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (drag.current = null)}>
-        <p className="rc-cook-label">{i + 1}-qadam</p>
-        <p key={step.id} className="rc-cook-text">
+      <div className="cook-body" onPointerDown={onPointerDown} onPointerUp={onPointerUp} onPointerCancel={() => (drag.current = null)}>
+        <p className="cook-step-label">{i + 1}-qadam</p>
+        <p key={step.id} className="cook-text">
           {step.text}
         </p>
 
         {step.minutes !== null && (
-          <div className="rc-cook-timer">
+          <div className="cook-timer">
             {timer && timer.step === i ? (
               <>
-                <div className="rc-cook-clock" aria-live="polite">
+                <div className="cook-clock" aria-live="polite">
                   {fmt(left)}
                 </div>
-                <div className="rc-cook-bar" aria-hidden>
+                <div className="cook-timer-bar" aria-hidden>
                   <span style={{ transform: `scaleX(${Math.max(0, left / timer.total)})` }} />
                 </div>
-                <div className="rc-cook-timer-actions">
+                <div className="cook-timer-actions">
                   {timer.pausedLeft === null ? (
                     <button className="btn btn-secondary" onClick={() => setTimer({ ...timer, pausedLeft: timer.endsAt - Date.now() })}>
-                      <Pause className="ico" aria-hidden /> Pauza
+                      ⏸ Pauza
                     </button>
                   ) : (
                     <button
@@ -210,54 +209,54 @@ export default function CookMode({ name, steps, onClose }: { name: string; steps
                         setTimer({ ...timer, endsAt: t + timer.pausedLeft!, pausedLeft: null });
                       }}
                     >
-                      <Play className="ico" aria-hidden /> Davom etish
+                      ▶ Davom etish
                     </button>
                   )}
-                  <button className="btn rc-cook-stop" onClick={() => setTimer(null)}>
+                  <button className="btn btn-ghost" onClick={() => setTimer(null)}>
                     To&apos;xtatish
                   </button>
                 </div>
               </>
             ) : (
-              <button className="btn btn-secondary rc-cook-start" onClick={() => startTimer(step.minutes!)}>
-                <Timer className="ico" aria-hidden /> Taymer: {step.minutes} daq
+              <button className="btn btn-secondary btn-xl" onClick={() => startTimer(step.minutes!)}>
+                ⏱ Taymer: {step.minutes} daq
               </button>
             )}
           </div>
         )}
       </div>
 
-      <div className="rc-cook-nav">
-        <button className="btn btn-secondary rc-cook-nav-btn" onClick={() => go(-1)} disabled={i === 0}>
-          <ArrowLeft className="ico" aria-hidden /> Oldingi
+      <div className="cook-nav">
+        <button className="btn btn-secondary btn-xl" onClick={() => go(-1)} disabled={i === 0}>
+          ← Oldingi
         </button>
         {last ? (
           <button
-            className="btn btn-cta rc-cook-nav-btn"
+            className="btn btn-primary btn-xl"
             onClick={() => {
               hapticNotify("success");
               onClose();
             }}
           >
-            Tayyor <Check className="ico" aria-hidden />
+            Tayyor ✅
           </button>
         ) : (
-          <button className="btn btn-primary rc-cook-nav-btn" onClick={() => go(1)}>
-            Keyingi <ArrowRight className="ico" aria-hidden />
+          <button className="btn btn-primary btn-xl" onClick={() => go(1)}>
+            Keyingi →
           </button>
         )}
       </div>
 
       {ringing !== null && (
-        <div className="rc-alarm" role="alertdialog" aria-label="Taymer tugadi">
-          <div className="rc-alarm-card">
-            <span className="rc-alarm-icon" aria-hidden>
-              <Bell className="ico" />
-            </span>
-            <p className="rc-alarm-title">Vaqt tugadi!</p>
-            <p className="rc-hint">{ringing + 1}-qadam</p>
+        <div className="cook-alarm" role="alertdialog" aria-label="Taymer tugadi">
+          <div className="cook-alarm-card">
+            <div className="big-emoji" aria-hidden>
+              ⏰
+            </div>
+            <p className="stage-title">Vaqt tugadi!</p>
+            <p className="muted">{ringing + 1}-qadam</p>
             <button
-              className="btn btn-primary rc-cook-nav-btn"
+              className="btn btn-primary btn-xl"
               onClick={() => {
                 setI(ringing);
                 setRinging(null);

@@ -1,9 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Bell, ChartColumn, ChefHat, ChevronRight, ClipboardList, Copy, Check, Crown, FolderCog, RefreshCw, ScrollText, Send, TriangleAlert, UserRound, type LucideIcon } from "lucide-react";
 import Chip from "./Chip";
-import { Avatar } from "./ui";
 import { useApp } from "./AppProvider";
 import { ListSkeleton } from "./Skeleton";
 import { api } from "@/lib/client";
@@ -55,73 +53,63 @@ export default function FamilyView() {
     } catch {}
   };
 
-  if (!group) return <div className="page">{error ? <p className="ls-error">{error}</p> : <ListSkeleton rows={4} emoji={false} />}</div>;
-
-  const SECTIONS: { href: string; icon: LucideIcon; t: string }[] = [
-    { href: "/tarix", icon: ScrollText, t: "Tarix" },
-    { href: "/ovqatlar", icon: ClipboardList, t: "Ovqatlar" },
-    { href: "/statistika", icon: ChartColumn, t: "Statistika" },
-  ];
+  if (!group) return <div className="page">{error ? <p className="error">{error}</p> : <ListSkeleton rows={4} emoji={false} />}</div>;
 
   return (
     <div className="page">
-      <header className="ls-head">
-        <div>
-          <h1>{group.name}</h1>
-          <p className="ls-hint">{group.members.length} a&apos;zo</p>
-        </div>
+      <header className="page-head">
+        <h1>👨‍👩‍👧 {group.name}</h1>
+        <p className="muted small">{group.members.length} a&apos;zo</p>
       </header>
-      {error && <p className="ls-error">{error}</p>}
+      {error && <p className="error">{error}</p>}
 
-      <section className="ls-section ls-invite">
-        <h2 className="ls-eyebrow">Taklif</h2>
-        <div className="ls-code-row">
-          <span className="ls-code" aria-label="Oila kodi">{group.code}</span>
-          <button className={`iconbtn${copied ? " ok" : ""}`} onClick={copy} aria-label={copied ? "Nusxalandi" : "Nusxalash"}>
-            {copied ? <Check className="ico" aria-hidden /> : <Copy className="ico" aria-hidden />}
-          </button>
+      <section className="panel invite-card">
+        <p className="label">Taklif</p>
+        <div className="code-row">
+          <span className="code-box" aria-label="Oila kodi">{group.code}</span>
+          <button className="mini-btn" onClick={copy}>{copied ? "Nusxalandi ✓" : "Nusxalash"}</button>
         </div>
-        <button className="btn btn-primary" onClick={() => shareLink(group.inviteLink, `${group.name} oilasiga qo'shiling — Ovqat tanla`)}>
-          <Send className="ico" aria-hidden /> Taklif yuborish
+        <button className="btn btn-primary btn-xl invite-btn" onClick={() => shareLink(group.inviteLink, `${group.name} oilasiga qo'shiling — Ovqat tanla`)}>
+          📨 Taklif yuborish
         </button>
         {isOwner && (
           <button
-            className="ls-text-btn"
+            className="link-btn"
             onClick={async () => {
               if (await confirmDialog("Kod yangilansinmi? Eski kod va havola ishlamay qoladi.")) act(() => api("/api/group", { method: "PATCH", body: { regenerateCode: true } }));
             }}
           >
-            <RefreshCw className="ico" aria-hidden /> Kodni yangilash
+            🔄 Kodni yangilash
           </button>
         )}
       </section>
 
-      <section className="ls-section">
-        <h2 className="ls-eyebrow">A&apos;zolar</h2>
-        <ul className="ls-list">
+      <section className="group">
+        <h2 className="group-title">A&apos;zolar</h2>
+        <ul className="list">
           {group.members.map((m) => (
-            <li key={m.id} className="ls-member">
-              <div className="ls-row">
-                <Avatar name={m.name} size={36} />
-                <span className="ls-main">
-                  <span className="ls-title">
+            <li key={m.id} className="member-row">
+              <div className="row">
+                <span className="row-emoji" aria-hidden>{m.role === "oshpaz" ? "👩‍🍳" : "🙂"}</span>
+                <span className="row-main">
+                  <span className="row-title">
                     {m.name}
-                    {m.isMe && <span className="ls-amount"> (siz)</span>}
+                    {m.isMe && <span className="muted"> (siz)</span>}
                   </span>
-                  <span className="ls-sub">
-                    {m.isOwner && <><Crown className="ico" aria-hidden />Egasi<span aria-hidden>·</span></>}
-                    {m.role === "oshpaz" ? <><ChefHat className="ico" aria-hidden />Oshpaz</> : <><UserRound className="ico" aria-hidden />A&apos;zo</>}
+                  <span className="muted small">
+                    {m.isOwner ? "👑 Egasi · " : ""}
+                    {m.role === "oshpaz" ? "Oshpaz" : "A'zo"}
                   </span>
                 </span>
               </div>
               {isOwner && (
-                <div className="ls-tools">
+                <div className="member-tools">
                   <Chip active={m.role === "oshpaz"} onClick={() => act(() => api(`/api/members/${m.id}`, { method: "PATCH", body: { role: m.role === "oshpaz" ? "azo" : "oshpaz" } }))}>
-                    <ChefHat className="ico" aria-hidden /> Oshpaz
+                    👩‍🍳 Oshpaz
                   </Chip>
                   {!m.isMe && (
                     <button
-                      className="ls-text-btn danger"
+                      className="mini-btn danger-btn"
                       onClick={async () => {
                         if (await confirmDialog(`${m.name} oiladan chiqarilsinmi?`)) act(() => api(`/api/members/${m.id}`, { method: "DELETE" }));
                       }}
@@ -136,9 +124,9 @@ export default function FamilyView() {
         </ul>
       </section>
 
-      <section className="ls-section ls-notify">
-        <h2 className="ls-eyebrow">Bot xabarlari</h2>
-        <div className="ls-meals">
+      <section className="group">
+        <h2 className="group-title">Bot xabarlari</h2>
+        <div className="chips">
           {NOTIFY.map((n) => (
             <Chip
               key={n.key}
@@ -148,26 +136,28 @@ export default function FamilyView() {
                 act(() => api("/api/me/settings", { method: "PATCH", body: { notify: n.key } }));
               }}
             >
-              <Bell className="ico" aria-hidden /> {n.label}
+              {n.label}
             </Chip>
           ))}
         </div>
-        <p className="ls-hint">{NOTIFY.find((n) => n.key === notify)?.hint}</p>
-        {me.me!.writeAccess === false && (
-          <p className="ls-warn"><TriangleAlert className="ico" aria-hidden />Bot sizga yoza olmaydi: Telegram&apos;da botni ishga tushiring (/start) yoki ruxsat bering.</p>
-        )}
+        <p className="muted small">{NOTIFY.find((n) => n.key === notify)?.hint}</p>
+        {me.me!.writeAccess === false && <p className="muted small">⚠️ Bot sizga yoza olmaydi: Telegram'da botni ishga tushiring (/start) yoki ruxsat bering.</p>}
       </section>
 
       {!isCook && (
-        <section className="ls-section">
-          <h2 className="ls-eyebrow">Bo&apos;limlar</h2>
-          <ul className="ls-list">
-            {SECTIONS.map((i) => (
+        <section className="group">
+          <h2 className="group-title">Bo&apos;limlar</h2>
+          <ul className="list">
+            {[
+              { href: "/tarix", icon: "📜", t: "Tarix" },
+              { href: "/ovqatlar", icon: "📋", t: "Ovqatlar" },
+              { href: "/statistika", icon: "📊", t: "Statistika" },
+            ].map((i) => (
               <li key={i.href}>
-                <Link href={i.href} className="ls-row">
-                  <i.icon className="ico ls-lead" aria-hidden />
-                  <span className="ls-main"><span className="ls-title">{i.t}</span></span>
-                  <ChevronRight className="ico ls-chev" aria-hidden />
+                <Link href={i.href} className="row row-btn hub-row">
+                  <span className="row-emoji" aria-hidden>{i.icon}</span>
+                  <span className="row-main row-title">{i.t}</span>
+                  <span className="chev muted" aria-hidden>›</span>
                 </Link>
               </li>
             ))}
@@ -175,16 +165,14 @@ export default function FamilyView() {
         </section>
       )}
 
-      <div className="ls-bottom">
-        {me.isSuper && (
-          <Link href="/katalog" className="btn btn-secondary">
-            <FolderCog className="ico" aria-hidden /> Asosiy katalog (superadmin)
-          </Link>
-        )}
-        <button className="ls-text-btn danger" onClick={leave}>
-          Oiladan chiqish
-        </button>
-      </div>
+      {me.isSuper && (
+        <Link href="/katalog" className="btn btn-secondary">
+          🗂️ Asosiy katalog (superadmin)
+        </Link>
+      )}
+      <button className="btn btn-danger" onClick={leave}>
+        Oiladan chiqish
+      </button>
     </div>
   );
 }

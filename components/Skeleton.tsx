@@ -1,19 +1,18 @@
-// Yuklanish skeletlari — yangi karta shakllariga mos (faqat opacity animatsiyasi)
+// Yuklanish paytidagi "skelet" ko'rinishlar (faqat opacity animatsiyasi — sekin telefonda ham yengil)
 
 export function Skel({ w = "100%", h = 16, r = 10, className = "" }: { w?: number | string; h?: number; r?: number; className?: string }) {
   return <span className={`skel ${className}`} style={{ width: w, height: h, borderRadius: r }} aria-hidden />;
 }
 
-/** Tekis ro'yxat: ajratgichli qatorlar (karta emas) */
 export function ListSkeleton({ rows = 6, emoji = true }: { rows?: number; emoji?: boolean }) {
   return (
-    <ul className="flat-list" aria-busy="true" aria-label="Yuklanmoqda">
+    <ul className="list" aria-busy="true" aria-label="Yuklanmoqda">
       {Array.from({ length: rows }, (_, i) => (
-        <li key={i} className="flat-row sk-row">
-          {emoji && <Skel w={36} h={36} r={18} />}
-          <span className="sk-lines">
+        <li key={i} className="row">
+          {emoji && <Skel w={32} h={32} r={10} />}
+          <span className="row-main">
             <Skel w={`${55 + ((i * 17) % 35)}%`} h={16} />
-            <Skel w="38%" h={12} />
+            <Skel w="40%" h={12} />
           </span>
         </li>
       ))}
@@ -21,40 +20,39 @@ export function ListSkeleton({ rows = 6, emoji = true }: { rows?: number; emoji?
   );
 }
 
-/** Retsept: kategoriya rangidagi hero blok + tekis ro'yxat */
 export function RecipeSkeleton() {
   return (
     <div className="page" aria-busy="true" aria-label="Yuklanmoqda">
-      <div className="sk-recipe-hero">
-        <Skel w={44} h={44} r={22} />
-        <Skel w={72} h={72} r={36} />
-        <Skel w="70%" h={28} />
-        <Skel w="50%" h={14} />
+      <div className="recipe-head">
+        <Skel w={44} h={44} r={12} />
+        <span className="row-main">
+          <Skel w="70%" h={26} />
+          <Skel w="40%" h={14} />
+        </span>
       </div>
-      <Skel h={56} r={16} />
+      <Skel h={64} r={18} />
       <ListSkeleton rows={6} emoji={false} />
+      <ListSkeleton rows={4} emoji={false} />
     </div>
   );
 }
 
-/** Bosh sahifa: sarlavha + qidiruv + "Bugun" kartasi + tugma */
 export function HomeSkeleton() {
   return (
-    <div className="sk-home" aria-busy="true" aria-label="Yuklanmoqda">
-      <div className="sk-head">
-        <Skel w="52%" h={28} />
-        <Skel w="34%" h={14} />
-      </div>
-      <Skel h={44} r={14} />
-      <div className="sk-hero">
-        <Skel w={64} h={64} r={32} />
-        <span className="sk-lines">
-          <Skel w="70%" h={28} />
+    <div className="home-skel" aria-busy="true" aria-label="Yuklanmoqda">
+      <div className="stage">
+        <div className="stage-idle">
+          <Skel w={72} h={72} r={36} />
+          <Skel w="60%" h={22} />
           <Skel w="45%" h={14} />
-          <Skel w="60%" h={14} />
-        </span>
+        </div>
       </div>
-      <Skel h={54} r={16} />
+      <Skel h={72} r={22} />
+      <div className="quick-row">
+        {[1, 2, 3, 4].map((k) => (
+          <Skel key={k} h={64} r={16} />
+        ))}
+      </div>
     </div>
   );
 }

@@ -1,6 +1,5 @@
 "use client";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
-import { Smartphone, TriangleAlert } from "lucide-react";
 import Onboarding, { JoinConfirm } from "./Onboarding";
 import { HomeSkeleton } from "./Skeleton";
 import { api } from "@/lib/client";
@@ -79,19 +78,20 @@ export default function AppProvider({ children }: { children: React.ReactNode })
     );
   if (phase === "error")
     return (
-      <div className="page out">
-        <div className="out-box">
-          <span className="out-ico warn">
-            <TriangleAlert strokeWidth={2} aria-hidden />
-          </span>
-          <h1>Kirib bo&apos;lmadi</h1>
-          <p className="hint-text">{error}</p>
-          <button className="btn btn-cta btn-block" onClick={() => location.reload()}>
+      <div className="page">
+        <div className="empty-state">
+          <div className="empty-illus" aria-hidden>
+            ⚠️
+          </div>
+          <p className="stage-title">Kirib bo&apos;lmadi</p>
+          <p className="muted">{error}</p>
+          <button className="btn btn-primary" onClick={() => location.reload()}>
             Qayta urinish
           </button>
         </div>
       </div>
-    );  if (phase === "join" && joinCode)
+    );
+  if (phase === "join" && joinCode)
     return <JoinConfirm code={joinCode} onDone={async () => { await refresh(); setPhase("ready"); }} onSkip={() => setPhase("onboard")} />;
   if (phase === "onboard")
     return <Onboarding onDone={async () => { await refresh(); setPhase("ready"); }} />;
@@ -108,15 +108,15 @@ export default function AppProvider({ children }: { children: React.ReactNode })
 function OutsideTelegram() {
   const bot = process.env.NEXT_PUBLIC_BOT_USERNAME || null;
   return (
-    <div className="page out">
-      <div className="out-box">
-        <span className="out-ico">
-          <Smartphone strokeWidth={2} aria-hidden />
-        </span>
-        <h1>Bu ilova Telegram ichida ishlaydi</h1>
-        <p className="hint-text">Ovqat tanla faqat Telegram Mini App sifatida ochiladi. Botga o&apos;tib, ilovani u yerdan oching.</p>
+    <div className="page outside">
+      <div className="empty-state">
+        <div className="empty-illus" aria-hidden>
+          📱
+        </div>
+        <p className="stage-title">Bu ilova Telegram ichida ishlaydi</p>
+        <p className="muted">Ovqat tanla faqat Telegram Mini App sifatida ochiladi. Botga o&apos;tib, ilovani u yerdan oching.</p>
         {bot && (
-          <a className="btn btn-cta btn-block" href={`https://t.me/${bot}`}>
+          <a className="btn btn-primary btn-xl" href={`https://t.me/${bot}`}>
             Botga o&apos;tish
           </a>
         )}

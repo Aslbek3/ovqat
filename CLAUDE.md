@@ -129,3 +129,6 @@ Dizayn tizimi: `docs/design/DESIGN.md` (tokenlar `app/globals.css` boshida, qobi
 
 ## Dasturxon qo'shimchalari (7-bosqich)
 Ichimlik/meva/desert = Dish (category ichimlik|meva|desert), asosiy random/menyu/filtr/statistikaga kirmaydi. Qoidalar: lib/extras-rules.ts (yagona fayl). Xabar shabloni: lib/menu-message.ts (bot va ulashish bir xil). Ulashish: savePreparedInlineMessage + Telegram.WebApp.shareMessage (lib/services/share.ts, lib/share-client.ts). Katalog qo'shimchalari: npm run db:seed-extras (faqat yetishmaydiganini qo'shadi, mavjudga tegmaydi). Shartnoma: docs/stage7-contract.md.
+
+## Dizayn qaytarildi
+Foydalanuvchi 6-bosqich dizaynini (Rishton ko'ki/Unbounded/lucide) yoqtirmadi — ko'rinish 5-bosqichdagi eskisiga qaytarildi, 7-bosqich funksiyalari saqlandi. Yangi dizayn kodi: git tegi design-v6 (54c4e35). docs/design/DESIGN.md endi amal qilmaydi.

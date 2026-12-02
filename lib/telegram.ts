@@ -31,7 +31,6 @@ export type TgWebApp = {
     hideProgress(): void;
     onClick(cb: () => void): void;
     offClick(cb: () => void): void;
-    setParams?(p: { text?: string; color?: string; text_color?: string; is_active?: boolean; is_visible?: boolean }): void;
   };
   HapticFeedback?: {
     impactOccurred(style: HapticStyle): void;
@@ -147,59 +146,31 @@ export function shareLink(url: string, text: string) {
 }
 
 /**
- * Telegram MainButton (pastdagi asosiy tugma) — STACK: eng oxirgi bog'langan ko'rinadi, u yo'qolganda oldingisi qaytadi.
- * Rangi Telegram'ning button_color'idan EMAS, o'zimizning CTA rangidan (--cta) — setParams bilan.
- * useEffect ichida chaqiriladi, tozalash funksiyasini qaytaradi. Telegram'dan tashqarida hech narsa qilmaydi.
+ * Telegram MainButton. Telegram ichida bo'lsa — pastdagi asosiy tugma ko'rsatiladi va `true` qaytadi
+ * (komponent o'z tugmasini yashiradi); aks holda `false` — oddiy tugma ishlatiladi.
+ * useEffect ichida chaqiriladi.
  */
-type MbItem = { id: number; text: string; onClick: () => void; disabled?: boolean; loading?: boolean };
-const mbStack: MbItem[] = [];
-let mbSeq = 0;
-let mbHandler: (() => void) | null = null;
-
-function cssColor(name: string, fallback: string) {
-  if (typeof document === "undefined") return fallback;
-  const v = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
-  return /^#[0-9a-f]{6}$/i.test(v) ? v : fallback;
-}
-
-function paintMainButton() {
+export function bindMainButton(opts: { text: string; onClick: () => void; visible: boolean; disabled?: boolean; loading?: boolean }) {
   const tg = getTg();
   const mb = tg?.MainButton;
-  if (!tg || !mb) return;
-  if (mbHandler) mb.offClick(mbHandler);
-  mbHandler = null;
-  const top = mbStack.at(-1);
-  if (!top) {
+  if (!tg || !mb || !tg.isVersionAtLeast("6.1") || !opts.visible) {
+    mb?.hide();
+    return () => {};
+  }
+  mb.setText(opts.text);
+  if (opts.disabled) mb.disable();
+  else mb.enable();
+  if (opts.loading) mb.showProgress(true);
+  else mb.hideProgress();
+  mb.onClick(opts.onClick);
+  mb.show();
+  return () => {
+    mb.offClick(opts.onClick);
     mb.hideProgress();
     mb.hide();
-    return;
-  }
-  try {
-    mb.setParams?.({ text: top.text, color: cssColor("--cta", "#b3322e"), text_color: cssColor("--cta-ink", "#ffffff"), is_active: !top.disabled, is_visible: true });
-  } catch {
-    mb.setText(top.text);
-  }
-  mb.setText(top.text);
-  if (top.disabled) mb.disable();
-  else mb.enable();
-  if (top.loading) mb.showProgress(true);
-  else mb.hideProgress();
-  mbHandler = top.onClick;
-  mb.onClick(mbHandler);
-  mb.show();
-}
-
-export function bindMainButton(opts: { text: string; onClick: () => void; visible: boolean; disabled?: boolean; loading?: boolean }) {
-  if (!hasMainButton() || !opts.visible) return () => {};
-  const item: MbItem = { id: ++mbSeq, text: opts.text, onClick: opts.onClick, disabled: opts.disabled, loading: opts.loading };
-  mbStack.push(item);
-  paintMainButton();
-  return () => {
-    const i = mbStack.findIndex((x) => x.id === item.id);
-    if (i >= 0) mbStack.splice(i, 1);
-    paintMainButton();
   };
 }
+
 export const hasMainButton = () => {
   const tg = getTg();
   return !!tg?.MainButton && tg.isVersionAtLeast("6.1");

@@ -1,16 +1,14 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { BookOpen, Ban, CalendarPlus, ChevronDown, ChevronUp, Hand, Heart, RefreshCw, TriangleAlert } from "lucide-react";
-import { categoryOf, seasonOf, type PickedDish } from "@/lib/constants";
+import { categoryOf, priceOf, seasonOf, type PickedDish } from "@/lib/constants";
 import { hapticImpact, hapticSelect } from "@/lib/telegram";
-import { CatCircle, MetaRow, catClass } from "./ui";
 
 const THRESHOLD = 90; // px — shundan ko'p surilsa harakat bajariladi
 
 /**
- * Natija kartasi ("lahza"). Chapga surish = "Boshqasi", o'ngga surish = "Rejaga qo'shish".
- * Surish paytida React qayta render qilinmaydi — transform va chekka nuri to'g'ridan-to'g'ri DOM'ga yoziladi
+ * Natija kartasi. Chapga surish = "Boshqasi", o'ngga surish = "Shuni qilaman".
+ * Surish paytida React qayta render qilinmaydi — transform to'g'ridan-to'g'ri DOM'ga yoziladi
  * (sekin telefonlarda ham silliq bo'lishi uchun).
  */
 export default function ResultCard({
@@ -97,88 +95,86 @@ export default function ResultCard({
   };
 
   return (
-    <div className="hm-swipe">
+    <div className="swipe-wrap">
+      <span ref={leftHint} className="swipe-hint left" aria-hidden>
+        <b>🔄</b>
+        Boshqasi
+      </span>
+      <span ref={rightHint} className="swipe-hint right" aria-hidden>
+        <b>📅</b>
+        Rejaga
+        <br />
+        qo'shish
+      </span>
       <article
         ref={card}
-        className={`hm-moment ${catClass(dish.category)}`}
+        className="dish-card"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={onPointerEnd}
         onPointerCancel={onPointerEnd}
       >
-        <span ref={leftHint} className="hm-edge left" aria-hidden>
-          <span className="hm-edge-tag">
-            <RefreshCw className="ico" /> Boshqasi
-          </span>
-        </span>
-        <span ref={rightHint} className="hm-edge right" aria-hidden>
-          <span className="hm-edge-tag">
-            <CalendarPlus className="ico" /> Rejaga
-          </span>
-        </span>
-
-        <div className="hm-moment-top">
+        <div className="card-top">
           <button
-            className={`iconbtn${dish.isFavorite ? " on" : ""}`}
+            className={`fav-btn${dish.isFavorite ? " on" : ""}`}
             aria-pressed={dish.isFavorite}
             aria-label={dish.isFavorite ? "Sevimlilardan olib tashlash" : "Sevimlilarga qo'shish"}
             onClick={onFavorite}
           >
-            <Heart className="ico" fill={dish.isFavorite ? "currentColor" : "none"} />
+            {dish.isFavorite ? "❤️" : "🤍"}
           </button>
-          <CatCircle emoji={cat?.emoji ?? "🍽️"} category={dish.category} size={88} className="hm-moment-circle" />
-          <button className="iconbtn" aria-label="Yoqmaydi — boshqa chiqmasin" onClick={onHide}>
-            <Ban className="ico" />
-          </button>
-        </div>
-
-        <h2 className="hm-moment-name">{dish.name}</h2>
-
-        <div className="hm-moment-meta">
-          <MetaRow time={dish.cookTime} servings={dish.servings} price={dish.priceLevel} />
-          {dish.season !== "hamma" && season && <span className="hm-season">{season.label}</span>}
-        </div>
-
-        {(dish.missing.length > 0 || dish.dislikedBy.length > 0 || dish.wantedBy.length > 0) && (
-          <div className="hm-lines">
-            {dish.missing.length > 0 && <p className="hm-line">Yetishmaydi: {dish.missing.map((i) => i.name).join(", ")}</p>}
-            {dish.dislikedBy.length > 0 && (
-              <p className="hm-line">
-                <TriangleAlert className="ico" /> {dish.dislikedBy.join(", ")} yemaydi
-              </p>
-            )}
-            {dish.wantedBy.length > 0 && (
-              <p className="hm-line">
-                <Hand className="ico" /> {dish.wantedBy.join(", ")} xohlagan
-              </p>
-            )}
+          <div className="dish-emoji" aria-hidden>
+            {cat?.emoji}
           </div>
+          <button className="fav-btn" aria-label="Yoqmaydi — boshqa chiqmasin" onClick={onHide}>
+            🚫
+          </button>
+        </div>
+
+        <h2 className="dish-name">{dish.name}</h2>
+
+        <div className="meta">
+          <span className="pill">⏱ {dish.cookTime} daq</span>
+          <span className="pill">👥 {dish.servings} kishi</span>
+          <span className="pill">💰 {priceOf(dish.priceLevel).label}</span>
+          <span className="pill">{cat?.label}</span>
+          {dish.season !== "hamma" && (
+            <span className="pill">
+              {season?.emoji} {season?.label}
+            </span>
+          )}
+        </div>
+
+        {dish.missing.length > 0 && (
+          <p className="missing">⚠️ Yetishmaydi: {dish.missing.map((i) => `${i.emoji} ${i.name}`).join(", ")}</p>
         )}
 
+        {dish.dislikedBy.length > 0 && <p className="warn-line">⚠️ {dish.dislikedBy.join(", ")} yemaydi</p>}
+        {dish.wantedBy.length > 0 && <p className="want-line">🙋 {dish.wantedBy.join(", ")} xohlagan</p>}
+
         {dish.ingredients.length > 0 && (
-          <div className="hm-ings-wrap">
-            <button className="hm-fold-sm" aria-expanded={showIngs} onClick={() => setShowIngs((v) => !v)}>
-              <span>Masalliqlar ({dish.ingredients.length})</span>
-              {showIngs ? <ChevronUp className="ico" /> : <ChevronDown className="ico" />}
+          <>
+            <button className="ings-toggle" aria-expanded={showIngs} onClick={() => setShowIngs((v) => !v)}>
+              Masalliqlar ({dish.ingredients.length}) <span aria-hidden>{showIngs ? "▲" : "▼"}</span>
             </button>
             {showIngs && (
-              <div className="hm-ings">
+              <div className="ings">
                 {dish.ingredients.map((i) => (
-                  <span key={i.id} className={`hm-ing${dish.missing.some((m) => m.id === i.id) ? " missing" : ""}`}>
-                    {i.name}
+                  <span key={i.id} className={`ing${dish.missing.some((m) => m.id === i.id) ? " ing-missing" : ""}`}>
+                    {i.emoji} {i.name}
                   </span>
                 ))}
               </div>
             )}
-          </div>
+          </>
         )}
 
-        <Link href={`/retsept/${dish.id}`} className="hm-recipe">
-          <BookOpen className="ico" /> Retsept
+        <Link href={`/retsept/${dish.id}`} className="btn btn-soft recipe-btn">
+          📖 Retsept
         </Link>
 
-        <p className="hm-tip">← Boshqasi · Rejaga →</p>
-        <p className="hm-tip">Mos variantlar: {poolSize} ta</p>
+        <p className="muted small swipe-tip">← Boshqasi · surib tanlang · Rejaga qo'shish →</p>
+        <p className="muted small">Mos variantlar: {poolSize} ta</p>
       </article>
     </div>
   );

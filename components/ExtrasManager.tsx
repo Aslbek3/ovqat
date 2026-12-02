@@ -1,12 +1,10 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Plus, Trash2 } from "lucide-react";
 import { EXTRA_KINDS, PRICES, SEASONS, extraKindOf, type ExtraKind, type PriceLevel, type SeasonKey } from "@/lib/constants";
 import { api } from "@/lib/client";
 import { confirmDialog, hapticNotify } from "@/lib/telegram";
 import type { ExtraDTO } from "@/lib/types";
 import Chip from "./Chip";
-import { catClass } from "./ui";
 
 /** Oilaning qo'shimchalari (oshpaz): Ichimlik / Meva / Desert — ro'yxat, qo'shish, o'zinikini o'chirish */
 export default function ExtrasManager() {
@@ -70,12 +68,12 @@ export default function ExtrasManager() {
   const catalog = (items ?? []).filter((x) => !x.isOwn);
 
   return (
-    <section className="ls-section ex-mgr" aria-label="Qo'shimchalar">
-      <div className="ls-section-head">
-        <h2 className="ls-eyebrow">Qo&apos;shimchalar</h2>
+    <section className="group ex-mgr" aria-label="Qo'shimchalar">
+      <div className="row-between">
+        <h2 className="group-title">Qo&apos;shimchalar</h2>
         {!adding && (
-          <button className="ls-text-btn" onClick={() => setAdding(true)}>
-            <Plus className="ico" aria-hidden /> Qo&apos;shish
+          <button className="link-btn" onClick={() => setAdding(true)}>
+            ➕ Qo&apos;shish
           </button>
         )}
       </div>
@@ -83,7 +81,7 @@ export default function ExtrasManager() {
       <div className="segments" role="tablist">
         {EXTRA_KINDS.map((k) => (
           <button key={k.key} role="tab" aria-selected={kind === k.key} className={`segment${kind === k.key ? " active" : ""}`} onClick={() => setKind(k.key)}>
-            {k.label}
+            {k.emoji} {k.label}
           </button>
         ))}
       </div>
@@ -112,45 +110,36 @@ export default function ExtrasManager() {
             ))}
           </div>
           <div className="ex-form-actions">
-            <button type="button" className="ls-text-btn" onClick={() => setAdding(false)}>
+            <button type="button" className="link-btn" onClick={() => setAdding(false)}>
               Bekor qilish
             </button>
-            <button type="submit" className="hm-sm hm-tonal" disabled={!name.trim() || busy}>
+            <button type="submit" className="btn btn-primary" disabled={!name.trim() || busy}>
               Saqlash
             </button>
           </div>
         </form>
       )}
 
-      {error && <p className="ls-error">{error}</p>}
+      {error && <p className="error">{error}</p>}
 
       {items === null ? (
-        <ul className="flat-list" aria-busy="true">
-          {[0, 1, 2].map((i) => (
-            <li key={i} className="ex-pick-row">
-              <span className="skel ex-skel-dot" />
-              <span className="skel ex-skel" style={{ width: `${45 + i * 15}%` }} />
-            </li>
-          ))}
-        </ul>
+        <p className="muted small" aria-busy="true">Yuklanmoqda...</p>
       ) : items.length === 0 ? (
-        <p className="ls-empty">Hali hech narsa yo&apos;q</p>
+        <p className="muted small">Hali hech narsa yo&apos;q</p>
       ) : (
-        <ul className="flat-list">
+        <ul className="list">
           {[...own, ...catalog].map((x) => (
-            <li key={x.id} className={`ex-pick-row${x.isHidden ? " dim" : ""}`}>
-              <span className="ex-pick-main static">
-                <span className={`ex-dot ${catClass(kind)}`} aria-hidden>
-                  {x.emoji || info?.emoji}
-                </span>
-                <span className="ex-text">
-                  <span className="ex-name">{x.name}</span>
-                  {x.isOwn && <span className="ex-sub">Oilamniki</span>}
-                </span>
+            <li key={x.id} className={`row${x.isHidden ? " ex-dim" : ""}`}>
+              <span className="row-emoji" aria-hidden>
+                {x.emoji || info?.emoji}
+              </span>
+              <span className="row-main">
+                <span className="row-title">{x.name}</span>
+                {x.isOwn && <span className="muted small">Oilamniki</span>}
               </span>
               {x.isOwn && (
-                <button className="iconbtn danger" aria-label={`${x.name}ni o'chirish`} onClick={() => remove(x)}>
-                  <Trash2 className="ico" />
+                <button className="icon-btn danger" aria-label={`${x.name}ni o'chirish`} onClick={() => remove(x)}>
+                  🗑
                 </button>
               )}
             </li>
