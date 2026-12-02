@@ -1,0 +1,58 @@
+/* extras.css — dasturxon qo'shimchalari (docs/design/DESIGN.md). Prefiks: ex- */
+
+/* ---- 3 qator: asosiy taomdan kichikroq, ikkinchi darajali ---- */
+.ex-rows { display: flex; flex-direction: column; border-top: 1px solid var(--line); }
+.ex-row { display: flex; align-items: center; gap: 2px; border-bottom: 1px solid var(--line); min-height: 48px; }
+.ex-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 48px; padding: 4px 2px; text-align: left; color: var(--text); transition: transform var(--dur) ease, opacity var(--dur) ease; }
+.ex-main:active { transform: scale(0.97); }
+.ex-dot { width: 28px; height: 28px; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; font-size: var(--fs-14); line-height: 1; background: var(--cat-bg, var(--flat)); color: var(--cat-ink, var(--text)); }
+.ex-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+.ex-kind { font-size: var(--fs-12); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--hint); }
+.ex-name { font-size: var(--fs-14); font-weight: 500; overflow-wrap: anywhere; }
+.ex-row.empty .ex-name { color: var(--hint); font-weight: 400; }
+.ex-sub { font-size: var(--fs-12); color: var(--hint); }
+.ex-chev { width: 16px; height: 16px; color: var(--hint); flex-shrink: 0; }
+.ex-btn { width: 44px; height: 44px; display: inline-grid; place-items: center; flex-shrink: 0; border-radius: 50%; color: var(--hint); transition: transform var(--dur) ease, background var(--dur) ease, opacity var(--dur) ease; }
+.ex-btn:hover { background: var(--flat); }
+.ex-btn:active { transform: scale(0.97); }
+.ex-btn:disabled { opacity: 0.4; }
+.ex-btn .ico { width: 18px; height: 18px; }
+.ex-spin { animation: ex-rot 0.9s linear infinite; }
+@keyframes ex-rot { to { transform: rotate(360deg); } }
+.ex-skel { display: block; height: 14px; width: 55%; border-radius: 6px; margin-top: 2px; }
+.ex-skel-dot { width: 28px; height: 28px; border-radius: 50%; flex-shrink: 0; }
+
+/* ixcham variant (reja oynasida) */
+.ex-compact .ex-row, .ex-compact .ex-main { min-height: 44px; }
+
+/* natija kartasi ostida */
+.hm-stage .ex-rows { padding: 0 4px; }
+
+/* ---- tanlash oynasi ---- */
+.ex-sheet { gap: 10px; }
+.ex-search { position: relative; display: block; }
+.ex-search > .ico { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--hint); pointer-events: none; }
+.ex-search .input { width: 100%; min-height: 44px; padding-left: 42px; background: var(--flat); border-color: transparent; font-size: var(--fs-14); }
+.ex-pick-row { display: flex; align-items: center; gap: 4px; min-height: 52px; }
+.ex-pick-row .ex-skel-dot { margin: 0 10px 0 2px; }
+.ex-pick-main { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; min-height: 52px; padding: 4px 2px; text-align: left; color: var(--text); transition: transform var(--dur) ease; }
+.ex-pick-main:active { transform: scale(0.97); }
+.ex-pick-main.static:active { transform: none; }
+.ex-pick-row.sel .ex-name { color: var(--primary); font-weight: 600; }
+.ex-pick-row.dim .ex-pick-main { opacity: 0.5; }
+.ex-fav { width: 16px; height: 16px; color: var(--primary); flex-shrink: 0; }
+.ex-hint { color: var(--hint); font-size: var(--fs-14); padding: 8px 2px; }
+.ex-add, .ex-form { display: flex; gap: 8px; align-items: center; }
+.ex-add .input { flex: 1; min-width: 0; min-height: 44px; }
+.ex-form { flex-direction: column; align-items: stretch; }
+.ex-form .input { min-height: 44px; }
+.ex-form-actions { display: flex; justify-content: space-between; align-items: center; }
+
+/* ---- reja satrlaridagi ixcham meta + ulashish ---- */
+.ex-meta { color: var(--hint); font-size: var(--fs-14); overflow-wrap: anywhere; }
+.hm-share { display: inline-flex; align-items: center; gap: 6px; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ex-spin { animation: none; }
+  .ex-main:active, .ex-btn:active, .ex-pick-main:active { transform: none; }
+}

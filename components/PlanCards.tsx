@@ -1,12 +1,13 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
-import { Check, ChefHat, ThumbsDown, ThumbsUp, X } from "lucide-react";
+import { Check, ChefHat, Share2, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { MEALS, categoryOf } from "@/lib/constants";
 import { api } from "@/lib/client";
 import { addDays, dayKey, longDayLabel, relativeDayLabel } from "@/lib/dates";
 import { confirmDialog, hapticImpact, hapticNotify } from "@/lib/telegram";
 import type { PlanDTO } from "@/lib/types";
+import { sharePlan, type ShareResult } from "@/lib/share-client";
 import { Skel } from "./Skeleton";
 import Toast, { type ToastData } from "./Toast";
 import { useApp } from "./AppProvider";
@@ -47,6 +48,29 @@ export function HomeHeader() {
       <h1>{me.group?.name}</h1>
       <p className="hm-date">{label || " "}</p>
     </header>
+  );
+}
+
+const SHARE_TEXT: Record<ShareResult, string | null> = {
+  shared: "Ulashildi",
+  copied: "Matn nusxalandi",
+  link: "Ulashish oynasi ochildi",
+  cancelled: null,
+  error: "Ulashib bo'lmadi. Qayta urinib ko'ring.",
+};
+
+/** "Ichimlik · Meva · Desert" nomlari (tanlanganlari) */
+const extrasLine = (p: PlanDTO) =>
+  [p.drink, p.fruit, p.dessert]
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .map((x) => x.name)
+    .join(" · ");
+
+function ShareBtn({ p, onShare }: { p: PlanDTO; onShare: (p: PlanDTO) => void }) {
+  return (
+    <button className="hm-sm hm-tonal hm-share" onClick={() => onShare(p)}>
+      <Share2 className="ico" aria-hidden /> Ulashish
+    </button>
   );
 }
 
@@ -124,6 +148,18 @@ export default function PlanCards({
       hapticNotify("error");
     }
   };
+  const share = async (p: PlanDTO) => {
+    hapticImpact("light");
+    let r: ShareResult;
+    try {
+      r = await sharePlan(p.id);
+    } catch {
+      r = "error";
+    }
+    const text = SHARE_TEXT[r];
+    if (text) setToast({ id: Date.now(), text });
+    if (r === "error") hapticNotify("error");
+  };
   const vote = (p: PlanDTO, value: 1 | -1) => {
     hapticImpact("light");
     return run(() => api(`/api/plans/${p.id}/vote`, { method: "POST", body: { value } }));
@@ -142,7 +178,7 @@ export default function PlanCards({
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
 
       {hero ? (
-        <HeroCard p={hero} canManage={canManage} onReady={ready} onVote={vote} onRemove={remove} />
+        <HeroCard p={hero} canManage={canManage} onReady={ready} onVote={vote} onRemove={remove} onShare={share} />
       ) : (
         <section className="hm-hero hm-hero-empty">
           <div className="hm-hero-body">
@@ -183,10 +219,12 @@ export default function PlanCards({
                         </span>
                       )}
                     </span>
+                    {extrasLine(p) && <span className="ex-meta">{extrasLine(p)}</span>}
                   </div>
                 </div>
                 <div className="hm-row-actions">
                   <Votes p={p} onVote={vote} />
+                  <ShareBtn p={p} onShare={share} />
                   {canManage && !done && (
                     <button className="hm-sm hm-tonal" onClick={() => ready(p)}>
                       Ovqat tayyor
@@ -213,12 +251,14 @@ function HeroCard({
   onReady,
   onVote,
   onRemove,
+  onShare,
 }: {
   p: PlanDTO;
   canManage: boolean;
   onReady: (p: PlanDTO) => void;
   onVote: (p: PlanDTO, v: 1 | -1) => void;
   onRemove: (p: PlanDTO) => void;
+  onShare: (p: PlanDTO) => void;
 }) {
   const meal = mealInfo(p.meal);
   const cat = p.category ? categoryOf(p.category) : null;
@@ -250,9 +290,11 @@ function HeroCard({
             <ChefHat className="ico" aria-hidden /> {p.cookName ? `${p.cookName} pishiryapti` : "Pishiruvchi belgilanmagan"}
           </span>
           <MetaRow time={p.cookTime} servings={p.people} />
+          {extrasLine(p) && <span className="ex-meta">{extrasLine(p)}</span>}
         </div>
         <div className="hm-hero-actions">
           <Votes p={p} onVote={onVote} />
+          <ShareBtn p={p} onShare={onShare} />
           {canManage && !done && (
             <button className="hm-sm hm-tonal" onClick={() => onReady(p)}>
               Ovqat tayyor

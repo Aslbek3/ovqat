@@ -2,6 +2,7 @@
 // Mantiq prisma/seed-lib.ts da: mavjud taomlarning narx, vaqt, retsept va boshqa maydonlariga TEGMAYDI.
 import { PrismaClient } from "@prisma/client";
 import { seedCatalog } from "./seed-lib";
+import { seedExtras } from "./seed-extras";
 
 const prisma = new PrismaClient();
 const force = process.argv.includes("--force-recipes");
@@ -13,6 +14,10 @@ seedCatalog(prisma, { forceRecipes: force })
         `Masalliq: ${s.ingredients}. Bazada jami: ${s.total} ovqat.`,
     ),
   )
+  .then(async () => {
+    const x = await seedExtras(prisma);
+    console.log(`✓ Qo'shimchalar (ichimlik/meva/desert): ${x.created} ta yangi. Katalogda jami: ${x.total}.`);
+  })
   .catch((e) => {
     console.error(e);
     process.exit(1);

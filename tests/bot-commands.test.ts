@@ -210,7 +210,7 @@ describe("/bugun", () => {
   test("reja bo'lsa har biri ovoz tugmalari bilan; ovoz ilovaga yoziladi", async () => {
     await say(2, "/bugun");
     const msg = last("sendMessage");
-    assert.ok(msg.payload.text.startsWith("🍽 Bugun kechki ovqat: Mastava"));
+    assert.ok(msg.payload.text.startsWith("🍽 Kechki ovqat · ") && msg.payload.text.includes("🍛 Taom: Mastava"));
     const [up, down] = buttons(msg);
     assert.deepEqual([up.text, down.text], ["👍 0", "👎 0"]);
     calls.length = 0;

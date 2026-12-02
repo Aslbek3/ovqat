@@ -6,6 +6,7 @@ import ResultCard from "./ResultCard";
 import Toast, { type ToastData } from "./Toast";
 import PlanSheet, { MealIcon, type PlanResult } from "./PlanSheet";
 import PrimaryAction from "./PrimaryAction";
+import ExtrasRows, { EMPTY_EXTRAS, extraIds, extrasOfPlan, type ExtrasValue } from "./ExtrasRows";
 import { HomeHeader } from "./PlanCards";
 import { HomeSkeleton } from "./Skeleton";
 import {
@@ -23,6 +24,7 @@ import { api, prefersReducedMotion } from "@/lib/client";
 import { EMPTY_FILTERS, SESSION_KEY, restoreSession, type Filters, type SessionState } from "@/lib/filters";
 import type { PickResponse, RelaxKey } from "@/lib/pick-core";
 import { hapticImpact, hapticNotify } from "@/lib/telegram";
+import { mealNow } from "@/lib/dates";
 
 type Phase = "idle" | "spinning" | "result" | "empty";
 
@@ -59,6 +61,7 @@ export default function Picker({
   const [phase, setPhase] = useState<Phase>("idle");
   const [dish, setDish] = useState<PickedDish | null>(null);
   const [poolSize, setPoolSize] = useState(0);
+  const [extras, setExtras] = useState<ExtrasValue>(EMPTY_EXTRAS);
   const [reel, setReel] = useState({ name: "", key: 0 });
   const [suggestions, setSuggestions] = useState<{ key: RelaxKey; count: number }[]>([]);
   const [error, setError] = useState("");
@@ -143,6 +146,7 @@ export default function Picker({
         const exclude = res.cycled ? [res.dish.id] : [...s.exclude, res.dish.id];
         commit({ ...sessionRef.current!, ...override, exclude });
         setDish(res.dish);
+        setExtras(EMPTY_EXTRAS);
         setPoolSize(res.poolSize);
         setPhase("result");
         hapticNotify("success");
@@ -174,7 +178,7 @@ export default function Picker({
     showToast(`${r.plan.dishName} rejaga qo'shildi`, async () => {
       try {
         if (r.previous && r.previous.dishId)
-          await api("/api/plans", { method: "POST", body: { date: r.previous.date, meal: r.previous.meal, dishId: r.previous.dishId, cookId: r.previous.cookId, people: r.previous.people } });
+          await api("/api/plans", { method: "POST", body: { date: r.previous.date, meal: r.previous.meal, dishId: r.previous.dishId, cookId: r.previous.cookId, people: r.previous.people, ...extraIds(extrasOfPlan(r.previous)) } });
         else await api(`/api/plans/${r.plan.id}`, { method: "DELETE" });
         onPlanned?.();
       } catch (e) {
@@ -324,6 +328,7 @@ export default function Picker({
               onFavorite={toggleFavorite}
               onHide={hide}
             />
+            <ExtrasRows key={dish.id} value={extras} onChange={setExtras} dishId={dish.id} meal={f.meals[0] ?? mealNow()} compact />
             <button className="btn btn-secondary hm-other" onClick={() => spin()}>
               <RefreshCw className="ico" aria-hidden /> Boshqasi
             </button>
@@ -471,7 +476,7 @@ export default function Picker({
         visible={!planFor && !panelOpen && !primaryHidden}
       />
 
-      {planFor && <PlanSheet dish={planFor} defaultMeal={f.meals[0]} onClose={() => setPlanFor(null)} onSaved={planned} />}
+      {planFor && <PlanSheet dish={planFor} defaultMeal={f.meals[0]} initialExtras={extras} onClose={() => setPlanFor(null)} onSaved={planned} />}
       {toast && <Toast toast={toast} onClose={() => setToast(null)} />}
     </div>
   );

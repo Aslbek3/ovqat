@@ -126,3 +126,6 @@ Og'irlik (`WEIGHTS`): uzoq qilinmagan, mavsum (bloklamaydi), kecha suyuq→quyuq
 
 ## Dizayn (6-bosqich)
 Dizayn tizimi: `docs/design/DESIGN.md` (tokenlar `app/globals.css` boshida, qobiq `app/css/shell.css`, sahifa uslublari `app/css/{home,recipe,lists}.css`). Ikonkalar — lucide-react, emoji faqat taom "rasmi" (`CatCircle`). Anor (`--cta`) faqat bitta asosiy amalda. Telegram ichida faqat bg/text/hint Telegram mavzusidan. Har `page.tsx` da `export const instant = false` (kontent Telegram auth'dan keyin chiqadi). Skrinshotlar: `docs/design/shots/`.
+
+## Dasturxon qo'shimchalari (7-bosqich)
+Ichimlik/meva/desert = Dish (category ichimlik|meva|desert), asosiy random/menyu/filtr/statistikaga kirmaydi. Qoidalar: lib/extras-rules.ts (yagona fayl). Xabar shabloni: lib/menu-message.ts (bot va ulashish bir xil). Ulashish: savePreparedInlineMessage + Telegram.WebApp.shareMessage (lib/services/share.ts, lib/share-client.ts). Katalog qo'shimchalari: npm run db:seed-extras (faqat yetishmaydiganini qo'shadi, mavjudga tegmaydi). Shartnoma: docs/stage7-contract.md.

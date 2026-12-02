@@ -2,7 +2,7 @@
 import { describe, test, before, after, beforeEach } from "node:test";
 import assert from "node:assert/strict";
 import { openKeyboard, parseVoteData, planMessage, readyMessage, voteData, voteKeyboard } from "../lib/bot-format";
-import { addDays, dayKey, isQuietHour } from "../lib/dates";
+import { addDays, dayKey, dayMonthUz, isQuietHour } from "../lib/dates";
 import { createTestDb, toActor } from "./helpers/db";
 
 type Call = { method: string; payload: Record<string, any> };
@@ -58,11 +58,10 @@ after(async () => {
 
 describe("xabar matnlari va tugmalar", () => {
   test("reja xabari: aynan kerakli ko'rinishda", () => {
-    const p = { date: today, meal: "kechki" as const, dishName: "Mastava", cookName: "Dilnoza" };
-    assert.equal(planMessage(p, "new", noon), "🍽 Bugun kechki ovqat: Mastava\n👩‍🍳 Dilnoza pishiryapti");
-    assert.equal(planMessage({ ...p, date: addDays(today, 1), meal: "tushlik" }, "new", noon), "🍽 Ertaga tushlik: Mastava\n👩‍🍳 Dilnoza pishiryapti");
-    assert.equal(planMessage({ ...p, cookName: null }, "new", noon), "🍽 Bugun kechki ovqat: Mastava");
-    assert.ok(planMessage(p, "changed", noon).startsWith("🔁 Reja o'zgardi\n🍽 Bugun"));
+    const p = { date: "2026-12-02", meal: "kechki" as const, dishName: "Mastava", cookName: "Dilnoza", groupName: "Karimovlar" };
+    assert.equal(planMessage(p, "new", noon), "🍽 Kechki ovqat · 2-dekabr\n\n🍛 Taom: Mastava\n\n👩‍🍳 Dilnoza pishiryapti\n— Karimovlar menyusi");
+    assert.equal(planMessage({ ...p, cookName: null, meal: "tushlik" }, "new", noon), "🍽 Tushlik ovqat · 2-dekabr\n\n🍛 Taom: Mastava\n\n— Karimovlar menyusi");
+    assert.ok(planMessage(p, "changed", noon).startsWith("🔁 Reja o'zgardi\n🍽 Kechki ovqat"));
     assert.equal(readyMessage("Mastava"), "🍽 Ovqat tayyor — Mastava\nDasturxonga!");
   });
 
@@ -93,7 +92,7 @@ describe("kimga xabar yuboriladi", () => {
     await notify.notifyPlan(plan.id, "new", ids.dilnoza, noon);
     assert.deepEqual(sentTo(), ["2", "3"]);
     const msg = calls[0].payload;
-    assert.equal(msg.text, "🍽 Bugun kechki ovqat: Mastava\n👩‍🍳 Dilnoza pishiryapti");
+    assert.equal(msg.text, `🍽 Kechki ovqat · ${dayMonthUz(today)}\n\n🍛 Taom: Mastava\n\n👩‍🍳 Dilnoza pishiryapti\n— Karimovlar menyusi`);
     assert.deepEqual(msg.reply_markup.inline_keyboard[0].map((b: any) => b.callback_data), [`v:${plan.id}:1`, `v:${plan.id}:-1`]);
     assert.ok(msg.reply_markup.inline_keyboard[1][0].url.startsWith("https://t.me/ovqat_bot/app"));
   });
@@ -108,7 +107,7 @@ describe("kimga xabar yuboriladi", () => {
     const tomorrow = await plans.setPlan(cook, { date: addDays(today, 1), meal: "tushlik", dishId });
     await notify.notifyPlan(tomorrow.plan.id, "new", ids.dilnoza, noon);
     assert.deepEqual(sentTo(), ["2", "3"]);
-    assert.ok(calls[0].payload.text.startsWith("🍽 Ertaga tushlik"));
+    assert.ok(calls[0].payload.text.startsWith(`🍽 Tushlik ovqat · ${dayMonthUz(addDays(today, 1))}`));
   });
 
   test("b) 'Ovqat tayyor': hammaga ('off' dan tashqari), tayyor qilgan odamga emas", async () => {

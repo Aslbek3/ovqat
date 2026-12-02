@@ -2,12 +2,12 @@
 import { prisma } from "../db";
 import { HttpError } from "../auth";
 import { assertCan, type Actor } from "../access";
-import type { DishDTO } from "../constants";
+import { EXTRA_KEYS, type DishDTO } from "../constants";
 import { isUniqueViolation, mealFlags, parseDishInput, toDTO } from "../dishes";
 
 export type Scope = "group" | "catalog";
 
-/** Oila ko'ra oladigan taom: katalog yoki shu oilaning o'zi. Boshqa oilaniki — 404 */
+/** Oila ko'ra oladigan taom (qo'shimchalar — ichimlik/meva/desert — ham shu orqali topiladi): katalog yoki shu oilaning o'zi. Boshqa oilaniki — 404 */
 export async function visibleDish(actor: Pick<Actor, "groupId">, id: number) {
   const dish = await prisma.dish.findFirst({
     where: { id, OR: [{ groupId: null }, { groupId: actor.groupId }] },
@@ -20,12 +20,12 @@ export async function visibleDish(actor: Pick<Actor, "groupId">, id: number) {
 export async function listDishes(actor: Actor, scope: Scope = "group"): Promise<DishDTO[]> {
   if (scope === "catalog") {
     assertCan(actor, "catalog.write");
-    const rows = await prisma.dish.findMany({ where: { groupId: null }, include: { ingredients: true }, orderBy: { name: "asc" } });
+    const rows = await prisma.dish.findMany({ where: { groupId: null, category: { notIn: EXTRA_KEYS } }, include: { ingredients: true }, orderBy: { name: "asc" } });
     return rows.map((d) => toDTO(d, { viewerGroupId: null }));
   }
   const [rows, prefs, states, overrideItems, overrideSteps] = await Promise.all([
     prisma.dish.findMany({
-      where: { OR: [{ groupId: null }, { groupId: actor.groupId }] },
+      where: { category: { notIn: EXTRA_KEYS }, OR: [{ groupId: null }, { groupId: actor.groupId }] },
       include: { ingredients: true },
       orderBy: { name: "asc" },
     }),

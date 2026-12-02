@@ -116,3 +116,15 @@ export function isMeaty(d: Pick<DishDTO, "ingredients">) {
 export function isLight(d: Pick<DishDTO, "ingredients" | "category">) {
   return d.category !== "xamirli" && !d.ingredients.some((i) => i.name === "go'sht" || i.name === "guruch");
 }
+
+// ---------------- 7-bosqich: dasturxon qo'shimchalari ----------------
+/** Ichimlik / meva / desert — Dish.category shu qiymatlarni oladi. Asosiy random, haftalik menyu va filtrlarga KIRMAYDI. */
+export const EXTRA_KINDS = [
+  { key: "ichimlik", label: "Ichimlik", emoji: "🍵", field: "drinkId" },
+  { key: "meva", label: "Meva", emoji: "🍎", field: "fruitId" },
+  { key: "desert", label: "Desert", emoji: "🍨", field: "dessertId" },
+] as const;
+export type ExtraKind = (typeof EXTRA_KINDS)[number]["key"];
+export const EXTRA_KEYS: string[] = EXTRA_KINDS.map((k) => k.key);
+export const isExtraCategory = (category: string): category is ExtraKind => EXTRA_KEYS.includes(category);
+export const extraKindOf = (key: string) => EXTRA_KINDS.find((k) => k.key === key);

@@ -35,12 +35,25 @@ async function sendAll(members: { telegramId: string }[], text: string, markup?:
 /** a) Reja belgilandi yoki o'zgardi (faqat bugun va ertangi kun uchun) */
 export async function notifyPlan(planId: number, kind: "new" | "changed", actorMemberId: number, now = new Date()) {
   if (isQuietHour(now)) return;
-  const plan = await prisma.plan.findUnique({ where: { id: planId }, include: { cook: { select: { name: true } }, votes: true } });
+  const plan = await prisma.plan.findUnique({ where: { id: planId }, include: { cook: { select: { name: true } }, votes: true, drink: { select: { name: true } }, fruit: { select: { name: true } }, dessert: { select: { name: true } }, group: { select: { name: true } } } });
   if (!plan) return;
   const today = dayKey(now);
   if (plan.date !== today && plan.date !== addDays(today, 1)) return;
   const to = await recipients(plan.groupId, "plan", actorMemberId);
-  const text = planMessage({ date: plan.date, meal: plan.meal as MealKey, dishName: plan.dishName, cookName: plan.cook?.name ?? null }, kind, now);
+  const text = planMessage(
+    {
+      date: plan.date,
+      meal: plan.meal as MealKey,
+      dishName: plan.dishName,
+      cookName: plan.cook?.name ?? null,
+      drinkName: plan.drink?.name,
+      fruitName: plan.fruit?.name,
+      dessertName: plan.dessert?.name,
+      groupName: plan.group.name,
+    },
+    kind,
+    now,
+  );
   const up = plan.votes.filter((v) => v.value === 1).length;
   const down = plan.votes.filter((v) => v.value === -1).length;
   await sendAll(to, text, voteKeyboard(plan.id, up, down, env.botUsername ? openAppLink() : null));

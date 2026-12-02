@@ -1,6 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
-import { Check, RefreshCw, Sun, Sunrise, Moon, TriangleAlert, type LucideIcon } from "lucide-react";
+import { Check, RefreshCw, Share2, Sun, Sunrise, Moon, TriangleAlert, type LucideIcon } from "lucide-react";
 import Chip from "./Chip";
 import { CatCircle, MetaRow } from "./ui";
 import PrimaryAction from "./PrimaryAction";
@@ -9,6 +9,7 @@ import { MEALS, categoryOf, type MealKey, type PickedDish } from "@/lib/constant
 import { api } from "@/lib/client";
 import { dayKey, relativeDayLabel, weekdayName } from "@/lib/dates";
 import { hapticImpact, hapticNotify } from "@/lib/telegram";
+import { shareWeek, type ShareResult } from "@/lib/share-client";
 import type { PickResponse } from "@/lib/pick-core";
 import type { PlanDTO } from "@/lib/types";
 
@@ -59,6 +60,24 @@ export default function WeekMenu() {
       hapticImpact("light");
     } catch (e) {
       setError((e as Error).message);
+    }
+  };
+
+  const share = async () => {
+    hapticImpact("light");
+    let r: ShareResult;
+    try {
+      r = await shareWeek({ meal });
+    } catch {
+      r = "error";
+    }
+    setSaved(null);
+    if (r === "shared") setSaved("Ulashildi");
+    else if (r === "copied") setSaved("Matn nusxalandi");
+    else if (r === "link") setSaved("Ulashish oynasi ochildi");
+    else if (r === "error") {
+      setError("Ulashib bo'lmadi. Qayta urinib ko'ring.");
+      hapticNotify("error");
     }
   };
 
@@ -132,6 +151,9 @@ export default function WeekMenu() {
       <div className="ls-actions">
         <button className="btn btn-secondary" onClick={() => generate()} disabled={busy}>
           <RefreshCw className="ico" aria-hidden /> Qaytadan yaratish
+        </button>
+        <button className="btn btn-secondary" onClick={share} disabled={busy}>
+          <Share2 className="ico" aria-hidden /> Ulashish
         </button>
       </div>
       <PrimaryAction text="Menyuni saqlash" onClick={save} loading={busy} disabled={!days || days.every((d) => !d.dish)} />

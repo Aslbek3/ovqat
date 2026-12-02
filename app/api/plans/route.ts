@@ -7,7 +7,7 @@ export const GET = withActor(async (request, actor) => {
   return ok(await listPlans(actor, q.get("from"), q.get("to")));
 });
 
-/** { date, meal, dishId, cookId?, people? } — belgilash yoki o'zgartirish (oshpaz) */
+/** { date, meal, dishId, cookId?, people?, drinkId?, fruitId?, dessertId? } — belgilash yoki o'zgartirish (oshpaz) */
 export const POST = withActor(async (request, actor) => {
   const r = await setPlan(actor, await body(request));
   background(() => notifyPlan(r.plan.id, r.kind, actor.memberId));

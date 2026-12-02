@@ -7,6 +7,7 @@ import "./css/shell.css";
 import "./css/home.css";
 import "./css/recipe.css";
 import "./css/lists.css";
+import "./css/extras.css";
 import TelegramInit from "@/components/TelegramInit";
 import AppProvider from "@/components/AppProvider";
 import BottomNav from "@/components/BottomNav";

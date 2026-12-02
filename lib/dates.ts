@@ -117,3 +117,27 @@ export function mealForHour(hour: number): MealKey {
 export function mealNow(date = new Date()): MealKey {
   return mealForHour(tashkentParts(date).hour);
 }
+
+// ---- 7-bosqich: xabar shabloni uchun (faqat qo'shildi) ----
+
+/** Oy nomi o'zbekcha: 1..12 → "yanvar" … "dekabr" */
+export function monthNameUz(month: number) {
+  return MONTHS[month - 1] ?? "";
+}
+
+/** "2026-12-02" → "2-dekabr" */
+export function dayMonthUz(key: string) {
+  const [, m, d] = key.split("-").map(Number);
+  return `${d}-${monthNameUz(m)}`;
+}
+
+/** "2026-12-02" → "2-dek" (haftalik shablon uchun qisqa) */
+export function dayMonthShortUz(key: string) {
+  const [, m, d] = key.split("-").map(Number);
+  return `${d}-${monthNameUz(m).slice(0, 3)}`;
+}
+
+/** "2026-12-02" → "Ch" (haftaning kuni, 2 harf) */
+export function weekdayShortUz(key: string) {
+  return ["Ya", "Du", "Se", "Ch", "Pa", "Ju", "Sh"][new Date(`${key}T12:00:00Z`).getUTCDay()];
+}

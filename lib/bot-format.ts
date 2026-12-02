@@ -1,6 +1,6 @@
 // Bot xabarlari matni va inline tugmalar (sof funksiyalar — testlanadi)
 import type { MealKey } from "./constants";
-import { relativeDayLabel } from "./dates";
+import { planTemplate, type PlanTemplateInput } from "./menu-message";
 import { priceOf } from "./constants";
 import { formatAmount } from "./recipe";
 import type { ShopItemDTO } from "./types";
@@ -8,16 +8,11 @@ import type { ShopItemDTO } from "./types";
 export type InlineButton = { text: string; callback_data?: string; url?: string; web_app?: { url: string } };
 export type InlineKeyboard = { inline_keyboard: InlineButton[][] };
 
-const MEAL_PHRASE: Record<MealKey, string> = { nonushta: "nonushta", tushlik: "tushlik", kechki: "kechki ovqat" };
+export type PlanMessageInput = Omit<PlanTemplateInput, "groupName"> & { groupName?: string };
 
-export function planMessage(
-  p: { date: string; meal: MealKey; dishName: string; cookName: string | null },
-  kind: "new" | "changed",
-  now = new Date(),
-): string {
-  const lines = [`🍽 ${relativeDayLabel(p.date, now)} ${MEAL_PHRASE[p.meal]}: ${p.dishName}`];
-  if (p.cookName) lines.push(`👩‍🍳 ${p.cookName} pishiryapti`);
-  return (kind === "changed" ? "🔁 Reja o'zgardi\n" : "") + lines.join("\n");
+/** Reja xabari: yagona shablon (lib/menu-message.ts); "changed" bo'lsa "🔁 Reja o'zgardi" prefiksi */
+export function planMessage(p: PlanMessageInput, kind: "new" | "changed", now = new Date()): string {
+  return (kind === "changed" ? "🔁 Reja o'zgardi\n" : "") + planTemplate({ ...p, groupName: p.groupName ?? "" }, now);
 }
 
 export function readyMessage(dishName: string) {

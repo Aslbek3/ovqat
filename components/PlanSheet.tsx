@@ -10,6 +10,7 @@ import { bindTgBackButton } from "@/lib/telegram";
 import type { GroupDTO, PlanDTO } from "@/lib/types";
 import { useApp } from "./AppProvider";
 import { CatCircle } from "./ui";
+import ExtrasRows, { EMPTY_EXTRAS, extraIds, extrasOfPlan, type ExtrasValue } from "./ExtrasRows";
 
 /** Mahal ikonkasi (lucide) */
 export function MealIcon({ meal, className = "ico" }: { meal: string; className?: string }) {
@@ -26,9 +27,15 @@ export default function PlanSheet({
   defaultMeal,
   onClose,
   onSaved,
+  initialExtras,
+  existing,
 }: {
   dish: { id: number; name: string; category: string };
   defaultMeal?: string;
+  /** Natija kartasidan kelgan tanlangan qo'shimchalar (bo'lsa qayta taklif qilinmaydi) */
+  initialExtras?: ExtrasValue;
+  /** Mavjud rejani tahrirlash: qo'shimchalar shundan to'ldiriladi */
+  existing?: PlanDTO;
   onClose: () => void;
   onSaved: (r: PlanResult) => void;
 }) {
@@ -39,6 +46,7 @@ export default function PlanSheet({
   const [cooks, setCooks] = useState<{ id: number; name: string }[]>([]);
   const [cookId, setCookId] = useState<number | null>(me.me!.id);
   const [people, setPeople] = useState(me.me!.memberCount);
+  const [extras, setExtras] = useState<ExtrasValue>(() => (existing ? extrasOfPlan(existing) : (initialExtras ?? EMPTY_EXTRAS)));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
 
@@ -58,7 +66,7 @@ export default function PlanSheet({
     setBusy(true);
     setError("");
     try {
-      onSaved(await api<PlanResult>("/api/plans", { method: "POST", body: { date, meal, dishId: dish.id, cookId, people } }));
+      onSaved(await api<PlanResult>("/api/plans", { method: "POST", body: { date, meal, dishId: dish.id, cookId, people, ...extraIds(extras) } }));
     } catch (e) {
       setError((e as Error).message);
       setBusy(false);
@@ -130,6 +138,9 @@ export default function PlanSheet({
             </button>
           </div>
         </div>
+
+        <p className="label">Dasturxon uchun</p>
+        <ExtrasRows value={extras} onChange={setExtras} dishId={dish.id} meal={meal} date={date || undefined} compact autoSuggest={!existing && !initialExtras} />
 
         {error && <p className="error">{error}</p>}
         <PrimaryAction text="Rejaga qo'shish" onClick={save} loading={busy} disabled={!date} inline />

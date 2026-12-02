@@ -8,6 +8,7 @@
     "start": "next start",
     "db:migrate": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed.ts",
+    "db:seed-extras": "tsx prisma/seed-extras.ts",
     "setup": "prisma migrate deploy && tsx prisma/seed.ts",
     "webhook": "bash scripts/webhook.sh",
     "backup": "bash scripts/backup-db.sh",

@@ -204,3 +204,34 @@ export const hasMainButton = () => {
   const tg = getTg();
   return !!tg?.MainButton && tg.isVersionAtLeast("6.1");
 };
+// ---- 7-bosqich: ulashish (faqat qo'shildi) ----
+
+/** Telegram ichidagi havolani ochadi (t.me/share/url ...). Brauzerda yangi oyna. */
+export function openTelegramLink(url: string) {
+  const tg = getTg();
+  if (tg?.openTelegramLink) tg.openTelegramLink(url);
+  else if (typeof window !== "undefined") window.open(url, "_blank", "noopener,noreferrer");
+}
+
+/** Matnni almashish buferiga nusxalaydi (navigator.clipboard, bo'lmasa textarea). */
+export async function copyText(text: string): Promise<boolean> {
+  try {
+    if (typeof navigator !== "undefined" && navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+      return true;
+    }
+  } catch {}
+  try {
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.cssText = "position:fixed;top:-1000px;opacity:0";
+    document.body.appendChild(ta);
+    ta.select();
+    const done = document.execCommand("copy");
+    document.body.removeChild(ta);
+    return done;
+  } catch {
+    return false;
+  }
+}

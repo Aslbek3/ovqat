@@ -88,6 +88,8 @@ model Dish {
   servings     Int                @default(4)
   /// Narx darajasi: 1 arzon, 2 o'rtacha, 3 qimmat
   priceLevel   Int                @default(2)
+  /// Qo'shimcha taomlar (ichimlik/meva/desert) uchun ixtiyoriy emoji; asosiy taomlarda bo'sh
+  emoji        String             @default("")
   /// Filtrlar uchun umumiy masalliq teglari ("Uyda nima bor?")
   ingredients  Ingredient[]
   /// Retsept: aniq masalliqlar va qadamlar
@@ -95,6 +97,9 @@ model Dish {
   steps        RecipeStep[]
   history      History[]
   plans        Plan[]
+  plansDrink   Plan[]             @relation("PlanDrink")
+  plansFruit   Plan[]             @relation("PlanFruit")
+  plansDessert Plan[]             @relation("PlanDessert")
   prefs        MemberDishPref[]
   wishes       Wish[]
   states       GroupDishState[]
@@ -184,6 +189,13 @@ model Plan {
   dishId    Int?
   dish      Dish?          @relation(fields: [dishId], references: [id], onDelete: SetNull)
   dishName  String
+  /// 7-bosqich: ixtiyoriy qo'shimchalar (Dish.category = ichimlik | meva | desert)
+  drinkId   Int?
+  drink     Dish?          @relation("PlanDrink", fields: [drinkId], references: [id], onDelete: SetNull)
+  fruitId   Int?
+  fruit     Dish?          @relation("PlanFruit", fields: [fruitId], references: [id], onDelete: SetNull)
+  dessertId Int?
+  dessert   Dish?          @relation("PlanDessert", fields: [dessertId], references: [id], onDelete: SetNull)
   setById   Int?
   setBy     Member?        @relation("PlanSetBy", fields: [setById], references: [id], onDelete: SetNull)
   cookId    Int?

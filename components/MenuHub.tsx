@@ -1,5 +1,7 @@
 "use client";
 import Link from "next/link";
+import ExtrasManager from "./ExtrasManager";
+import { useApp } from "./AppProvider";
 import { CalendarDays, ChartColumn, ChevronRight, ClipboardList, ScrollText, type LucideIcon } from "lucide-react";
 
 const ITEMS: { href: string; icon: LucideIcon; title: string; sub: string }[] = [
@@ -10,6 +12,7 @@ const ITEMS: { href: string; icon: LucideIcon; title: string; sub: string }[] = 
 ];
 
 export default function MenuHub() {
+  const { isCook } = useApp();
   return (
     <div className="page">
       <header className="ls-head">
@@ -29,6 +32,7 @@ export default function MenuHub() {
           </li>
         ))}
       </ul>
+      {isCook && <ExtrasManager />}
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { assertCan, type Actor } from "../access";
 import { UNITS, NO_AMOUNT_UNIT } from "../recipe";
 import { mergeShopping } from "../shopping";
 import type { ShopItemDTO, WishDTO } from "../types";
-import type { CategoryKey } from "../constants";
+import { EXTRA_KEYS, type CategoryKey } from "../constants";
 import { visibleDish } from "./dishes";
 import { addFromBought } from "./pantry";
 
@@ -83,7 +83,7 @@ export async function removeWish(actor: Actor, dishId: number) {
 /** Bajarilmagan so'rovlar, ovqat bo'yicha guruhlangan */
 export async function listWishes(actor: Actor): Promise<WishDTO[]> {
   const rows = await prisma.wish.findMany({
-    where: { groupId: actor.groupId, doneAt: null },
+    where: { groupId: actor.groupId, doneAt: null, dish: { category: { notIn: EXTRA_KEYS } } },
     include: { dish: true, member: { select: { id: true, name: true } } },
     orderBy: { createdAt: "asc" },
   });

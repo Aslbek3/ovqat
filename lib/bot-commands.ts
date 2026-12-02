@@ -1,5 +1,6 @@
 // Bot chat buyruqlari (ilovani ochmasdan): /ovqat, /bugun, /bozorlik, /qidir + ularning inline tugmalari
 import { callBot } from "./bot";
+import { prisma } from "./db";
 import { dishCardKeyboard, dishCardText, mealKeyboard, openKeyboard, parseIdList, planMessage, recipeText, shoppingView, voteKeyboard, MEAL_BUTTONS, type InlineKeyboard } from "./bot-format";
 import { actorForTelegramId } from "./actor";
 import { HttpError } from "./auth";
@@ -75,8 +76,9 @@ export async function handleCommand(msg: Msg): Promise<boolean> {
   } else if (cmd === "bugun") {
     const plans = await listPlans(actor, dayKey(new Date()), dayKey(new Date()));
     if (plans.length === 0) await send(chat, "Bugun hali reja belgilanmagan 🗓️", openKb());
+    const group = plans.length ? await prisma.group.findUnique({ where: { id: actor.groupId }, select: { name: true } }) : null;
     for (const p of plans)
-      await send(chat, planMessage({ date: p.date, meal: p.meal, dishName: p.dishName, cookName: p.cookName }, "new") + (p.status === "tayyor" ? "\n✅ Tayyor" : ""), voteKeyboard(p.id, p.up.length, p.down.length, openUrl()));
+      await send(chat, planMessage({ date: p.date, meal: p.meal, dishName: p.dishName, cookName: p.cookName, drinkName: p.drink?.name, fruitName: p.fruit?.name, dessertName: p.dessert?.name, groupName: group?.name ?? "" }, "new") + (p.status === "tayyor" ? "\n✅ Tayyor" : ""), voteKeyboard(p.id, p.up.length, p.down.length, openUrl()));
   } else if (cmd === "bozorlik") {
     const v = shoppingView(await getShopping(actor), openUrl());
     await send(chat, v.text, v.keyboard);

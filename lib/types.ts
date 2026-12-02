@@ -50,6 +50,10 @@ export type PlanDTO = {
   down: VoterDTO[];
   /** 1 | -1 | 0 */
   myVote: number;
+  /** 7-bosqich: ixtiyoriy qo'shimchalar */
+  drink: PlanExtraDTO | null;
+  fruit: PlanExtraDTO | null;
+  dessert: PlanExtraDTO | null;
 };
 
 export type WishDTO = {
@@ -88,3 +92,30 @@ export type HistoryDTO = {
   cookName: string | null;
   cookedAt: string;
 };
+
+// ---------------- 7-bosqich: dasturxon qo'shimchalari ----------------
+import type { ExtraKind, PriceLevel, SeasonKey } from "./constants";
+
+/** Ichimlik / meva / desert (Dish qatori, category = ichimlik|meva|desert) */
+export type ExtraDTO = {
+  id: number;
+  name: string;
+  kind: ExtraKind;
+  /** Taom "rasmi" (🍵, 🍎, 🍨 ...). Bo'sh bo'lsa kind emojisi ishlatiladi */
+  emoji: string;
+  season: SeasonKey;
+  priceLevel: PriceLevel;
+  /** Oilaning o'z qo'shimchasi (aks holda umumiy katalogdan) */
+  isOwn: boolean;
+  /** ❤️ / 🚫 — MENING belgim */
+  isFavorite: boolean;
+  isHidden: boolean;
+  /** "Xohlayman" bosgan a'zolar ismi (bajarilmagan) */
+  wantedBy: string[];
+  /** Men xohlaganmanmi */
+  wishedByMe: boolean;
+};
+
+/** Rejadagi qo'shimcha (tanlangan bo'lsa) */
+export type PlanExtraDTO = { id: number; name: string; emoji: string };
+export type PlanExtrasDTO = { drink: PlanExtraDTO | null; fruit: PlanExtraDTO | null; dessert: PlanExtraDTO | null };
