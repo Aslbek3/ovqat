@@ -1,6 +1,8 @@
 "use client";
 import { useEffect, useState } from "react";
+import { Check, RefreshCw, Sun, Sunrise, Moon, TriangleAlert, type LucideIcon } from "lucide-react";
 import Chip from "./Chip";
+import { CatCircle, MetaRow } from "./ui";
 import PrimaryAction from "./PrimaryAction";
 import { useApp } from "./AppProvider";
 import { MEALS, categoryOf, type MealKey, type PickedDish } from "@/lib/constants";
@@ -9,6 +11,8 @@ import { dayKey, relativeDayLabel, weekdayName } from "@/lib/dates";
 import { hapticImpact, hapticNotify } from "@/lib/telegram";
 import type { PickResponse } from "@/lib/pick-core";
 import type { PlanDTO } from "@/lib/types";
+
+const MEAL_ICON: Record<string, LucideIcon> = { nonushta: Sunrise, tushlik: Sun, kechki: Moon };
 
 type Day = { date: string; dish: PickedDish | null };
 
@@ -42,7 +46,7 @@ export default function WeekMenu() {
     if (isCook) generate("kechki");
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
-  if (!isCook) return <div className="page"><p className="error">Haftalik menyu faqat oshpazlar uchun</p></div>;
+  if (!isCook) return <div className="page"><p className="ls-error">Haftalik menyu faqat oshpazlar uchun</p></div>;
 
   /** Bitta kunni almashtirish: hafta ichidagi boshqa tanlanganlar chiqmaydi */
   const swap = async (i: number) => {
@@ -66,7 +70,7 @@ export default function WeekMenu() {
       const picks = days.filter((d) => d.dish).map((d) => ({ date: d.date, dishId: d.dish!.id }));
       const r = await api<{ results: { kind: string }[] }>("/api/menu/save", { method: "POST", body: { meal, days: picks } });
       const skipped = r.results.filter((x) => x.kind === "skipped").length;
-      setSaved(`✅ ${r.results.length - skipped} kun saqlandi${skipped ? `, ${skipped} kun o'tkazib yuborildi (allaqachon tayyor)` : ""}`);
+      setSaved(`${r.results.length - skipped} kun saqlandi${skipped ? `, ${skipped} kun o'tkazib yuborildi (allaqachon tayyor)` : ""}`);
       hapticNotify("success");
     } catch (e) {
       setError((e as Error).message);
@@ -77,53 +81,61 @@ export default function WeekMenu() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>📅 Haftalik menyu</h1>
-        <p className="muted small">Har kun uchun bittadan ovqat. Istalgan kunni almashtirib, so&apos;ng saqlang.</p>
+      <header className="ls-head">
+        <div>
+          <h1>Haftalik menyu</h1>
+          <p className="ls-hint">Har kun uchun bittadan ovqat. Istalgan kunni almashtirib, so&apos;ng saqlang.</p>
+        </div>
       </header>
 
-      <div className="chips">
-        {MEALS.map((m) => (
-          <Chip key={m.key} active={meal === m.key} onClick={() => { setMeal(m.key); generate(m.key); }}>
-            {m.emoji} {m.label}
-          </Chip>
-        ))}
+      <div className="ls-meals">
+        {MEALS.map((m) => {
+          const MI = MEAL_ICON[m.key] ?? Sun;
+          return (
+            <Chip key={m.key} active={meal === m.key} onClick={() => { setMeal(m.key); generate(m.key); }}>
+              <MI className="ico" aria-hidden /> {m.label}
+            </Chip>
+          );
+        })}
       </div>
 
-      {error && <p className="error">{error}</p>}
-      {saved && <p className="notice"><span>{saved}</span></p>}
+      {error && <p className="ls-error">{error}</p>}
+      {saved && <p className="ls-note"><Check className="ico" aria-hidden /><span>{saved}</span></p>}
 
-      <ul className="list">
+      <ul className="ls-list">
         {(days ?? []).map((d, i) => {
           const old = existing.get(d.date);
           const cat = d.dish ? categoryOf(d.dish.category) : null;
           return (
-            <li key={d.date} className="week-row">
-              <div className="week-day">
+            <li key={d.date} className="ls-row">
+              <div className="ls-day">
                 <b>{relativeDayLabel(d.date)}</b>
-                <span className="muted small">{weekdayName(d.date)}</span>
+                <span>{weekdayName(d.date)}</span>
               </div>
-              <div className="row-main">
-                <span className="row-title">{d.dish ? <>{cat?.emoji} {d.dish.name}</> : "Variant topilmadi"}</span>
-                <span className="muted small">
-                  {d.dish ? `⏱ ${d.dish.cookTime} daq` : ""}
-                  {old && ` · ${old.status === "tayyor" ? "✅ tayyor" : `hozir: ${old.dishName} (almashadi)`}`}
-                  {d.dish && d.dish.dislikedBy.length > 0 && ` · ⚠️ ${d.dish.dislikedBy.join(", ")} yemaydi`}
-                </span>
+              <CatCircle size={36} emoji={cat?.emoji ?? "🍽️"} category={d.dish?.category} />
+              <div className="ls-main">
+                <span className="ls-title">{d.dish ? d.dish.name : "Variant topilmadi"}</span>
+                {d.dish && <MetaRow time={d.dish.cookTime} />}
+                {old && <span className="ls-sub">{old.status === "tayyor" ? "tayyor" : `hozir: ${old.dishName} (almashadi)`}</span>}
+                {d.dish && d.dish.dislikedBy.length > 0 && (
+                  <span className="ls-warn"><TriangleAlert className="ico" aria-hidden />{d.dish.dislikedBy.join(", ")} yemaydi</span>
+                )}
               </div>
-              <button className="icon-btn" aria-label={`${d.date} kunini almashtirish`} onClick={() => swap(i)}>
-                🔄
+              <button className="iconbtn" aria-label={`${d.date} kunini almashtirish`} onClick={() => swap(i)}>
+                <RefreshCw className="ico" aria-hidden />
               </button>
             </li>
           );
         })}
       </ul>
 
-      <button className="btn btn-soft" onClick={() => generate()} disabled={busy}>
-        🎲 Qaytadan yaratish
-      </button>
+      <div className="ls-actions">
+        <button className="btn btn-secondary" onClick={() => generate()} disabled={busy}>
+          <RefreshCw className="ico" aria-hidden /> Qaytadan yaratish
+        </button>
+      </div>
       <PrimaryAction text="Menyuni saqlash" onClick={save} loading={busy} disabled={!days || days.every((d) => !d.dish)} />
-      <p className="muted small center">Saqlangan kunlar o&apos;z kunida «Bosh sahifa»da reja bo&apos;lib ko&apos;rinadi ({relativeDayLabel(dayKey(new Date()))}dan boshlab).</p>
+      <p className="ls-hint">Saqlangan kunlar o&apos;z kunida «Bosh sahifa»da reja bo&apos;lib ko&apos;rinadi ({relativeDayLabel(dayKey(new Date()))}dan boshlab).</p>
     </div>
   );
 }

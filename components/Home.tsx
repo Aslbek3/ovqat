@@ -1,12 +1,10 @@
 "use client";
 import { useState } from "react";
 import Picker from "./Picker";
-import PlanCards, { usePlans } from "./PlanCards";
+import PlanCards, { HomeHeader, usePlans } from "./PlanCards";
 import WishPanel from "./WishPanel";
 import HomeSearch from "./HomeSearch";
 import { useApp } from "./AppProvider";
-import { currentSeason } from "@/lib/constants";
-import { seasonBanner } from "@/lib/client";
 
 /** Bosh sahifa rolga qarab: oshpaz — tanlash ekrani; a'zo — soddalashtirilgan "Bugun" ekrani */
 export default function Home() {
@@ -17,33 +15,31 @@ export default function Home() {
 function CookHome() {
   const [key, setKey] = useState(0);
   const [error, setError] = useState("");
+  const [sheetOpen, setSheetOpen] = useState(false);
   const { plans, reload } = usePlans(2, key);
+  const planned = () => setKey((k) => k + 1);
   return (
     <Picker
-      onPlanned={() => setKey((k) => k + 1)}
+      onPlanned={planned}
+      primaryHidden={sheetOpen}
       before={
         <>
-          <HomeSearch canPlan onPlanned={() => setKey((k) => k + 1)} />
+          <HomeSearch canPlan onPlanned={planned} onSheet={setSheetOpen} />
           {error && <p className="error">{error}</p>}
-          {(plans === null || plans.length > 0) && <PlanCards plans={plans} canManage reload={reload} onError={setError} />}
-          <WishPanel canPlan onPlanned={() => setKey((k) => k + 1)} />
+          <PlanCards plans={plans} canManage reload={reload} onError={setError} />
         </>
       }
+      after={<WishPanel canPlan onPlanned={planned} onSheet={setSheetOpen} />}
     />
   );
 }
 
 function MemberHome() {
-  const { me } = useApp();
   const [error, setError] = useState("");
   const { plans, reload } = usePlans(2);
-  const banner = seasonBanner(currentSeason());
   return (
-    <div className="page home">
-      <header className="page-head">
-        <h1>🍽️ {me.group?.name}</h1>
-        {banner && <p className="muted small">{banner}</p>}
-      </header>
+    <div className="page home hm-page">
+      <HomeHeader />
       <HomeSearch canPlan={false} />
       {error && <p className="error">{error}</p>}
       <PlanCards plans={plans} canManage={false} reload={reload} onError={setError} />

@@ -1,6 +1,8 @@
 "use client";
 import Link from "next/link";
 import { useEffect, useState } from "react";
+import { ChefHat, Lock, Trash2 } from "lucide-react";
+import { CatCircle } from "./ui";
 import { NO_REPEAT_DAYS, categoryOf } from "@/lib/constants";
 import type { HistoryDTO } from "@/lib/types";
 import { useApp } from "./AppProvider";
@@ -50,60 +52,50 @@ export default function HistoryList() {
 
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>📜 Tarix</h1>
-        {items && items.length > 0 && <p className="muted small">Jami: {items.length} ta yozuv</p>}
+      <header className="ls-head">
+        <div>
+          <h1>Tarix</h1>
+          {items && items.length > 0 && <p className="ls-hint">Jami: {items.length} ta yozuv</p>}
+        </div>
       </header>
 
-      {error && <p className="error">{error}</p>}
+      {error && <p className="ls-error">{error}</p>}
 
       {!items && !error && (
-        <section className="group">
+        <section className="ls-group">
           <Skel w={90} h={14} />
           <ListSkeleton rows={5} />
         </section>
       )}
 
       {items && items.length === 0 && (
-        <div className="empty-state">
-          <div className="empty-illus" aria-hidden>
-            🍳
-          </div>
-          <p className="stage-title">Hali hech narsa yo&apos;q</p>
-          <p className="muted">
-            Ovqat tanlab, &quot;Shuni qilaman ✅&quot; ni bosing —<br />
-            shu yerda kunma-kun yig&apos;ilib boradi.
-          </p>
-          <Link href="/" className="btn btn-primary">
-            🎲 Ovqat tanlash
-          </Link>
-        </div>
+        <p className="ls-empty">
+          Hali hech narsa yo&apos;q. <Link href="/">Ovqat tanlash</Link>
+        </p>
       )}
 
       {groups.map((g) => (
-        <section key={g.key} className="group">
-          <h2 className="group-title">{g.label}</h2>
-          <ul className="list">
+        <section key={g.key} className="ls-group">
+          <h2 className="ls-eyebrow">{g.label}</h2>
+          <ul className="ls-list">
             {g.items.map((h) => {
               const locked = h.dishId !== null && new Date(h.cookedAt).getTime() >= lockLimit;
               const cat = h.category ? categoryOf(h.category) : null;
               return (
-                <li key={h.id} className="row">
-                  <span className="row-emoji" aria-hidden>
-                    {cat?.emoji ?? "🍽️"}
-                  </span>
-                  <div className="row-main">
-                    <span className="row-title">{h.dishName}</span>
-                    <span className="muted small">
+                <li key={h.id} className="ls-row">
+                  <CatCircle size={36} emoji={cat?.emoji ?? "🍽️"} category={h.category} />
+                  <div className="ls-main">
+                    <span className="ls-title">{h.dishName}</span>
+                    <span className="ls-sub">
                       {timeLabel(new Date(h.cookedAt))}
-                      {locked && ` · 🔒 ${NO_REPEAT_DAYS} kun chiqmaydi`}
-                      {h.cookName && ` · 👩‍🍳 ${h.cookName}`}
+                      {h.cookName && <><span aria-hidden>·</span><ChefHat className="ico" aria-hidden />{h.cookName}</>}
                       {h.dishId === null && " · ovqat o'chirilgan"}
                     </span>
+                    {locked && <span className="ls-sub"><Lock className="ico" aria-hidden />{NO_REPEAT_DAYS} kun chiqmaydi</span>}
                   </div>
                   {isCook && (
-                    <button className="icon-btn danger" aria-label={`${h.dishName} — o'chirish`} onClick={() => remove(h)}>
-                      🗑️
+                    <button className="iconbtn danger" aria-label={`${h.dishName} — o'chirish`} onClick={() => remove(h)}>
+                      <Trash2 className="ico" aria-hidden />
                     </button>
                   )}
                 </li>

@@ -61,6 +61,13 @@ export function timeLabel(date: Date) {
   return tashkentParts(date).time;
 }
 
+/** "Seshanba, 1-dekabr" — bosh sahifa sarlavhasi uchun */
+export function longDayLabel(date = new Date()) {
+  const p = tashkentParts(date);
+  const wd = WEEKDAYS[p.wd] ?? "";
+  return `${wd.charAt(0).toUpperCase()}${wd.slice(1)}, ${p.d}-${MONTHS[p.m - 1]}`;
+}
+
 export const isDateKey = (s: unknown): s is string => typeof s === "string" && /^\d{4}-\d{2}-\d{2}$/.test(s) && !Number.isNaN(Date.parse(`${s}T00:00:00Z`));
 
 /** Kun kaliti ± n kun ("2026-12-31", 1 → "2027-01-01") */

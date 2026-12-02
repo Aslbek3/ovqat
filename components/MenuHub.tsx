@@ -1,29 +1,30 @@
 "use client";
 import Link from "next/link";
+import { CalendarDays, ChartColumn, ChevronRight, ClipboardList, ScrollText, type LucideIcon } from "lucide-react";
 
-const ITEMS = [
-  { href: "/menyu/hafta", icon: "📅", title: "Haftalik menyu", sub: "7 kunlik reja tuzing va saqlang" },
-  { href: "/tarix", icon: "📜", title: "Tarix", sub: "Qachon nima pishirilgan" },
-  { href: "/ovqatlar", icon: "📋", title: "Ovqatlar", sub: "Ro'yxat, retseptlar, o'z taomlaringiz" },
-  { href: "/statistika", icon: "📊", title: "Statistika", sub: "Oylik hisobot" },
+const ITEMS: { href: string; icon: LucideIcon; title: string; sub: string }[] = [
+  { href: "/menyu/hafta", icon: CalendarDays, title: "Haftalik menyu", sub: "7 kunlik reja tuzing va saqlang" },
+  { href: "/tarix", icon: ScrollText, title: "Tarix", sub: "Qachon nima pishirilgan" },
+  { href: "/ovqatlar", icon: ClipboardList, title: "Ovqatlar", sub: "Ro'yxat, retseptlar, o'z taomlaringiz" },
+  { href: "/statistika", icon: ChartColumn, title: "Statistika", sub: "Oylik hisobot" },
 ];
 
 export default function MenuHub() {
   return (
     <div className="page">
-      <header className="page-head">
-        <h1>📅 Menyu</h1>
+      <header className="ls-head">
+        <h1>Menyu</h1>
       </header>
-      <ul className="list">
+      <ul className="ls-list">
         {ITEMS.map((i) => (
           <li key={i.href}>
-            <Link href={i.href} className="row row-btn hub-row">
-              <span className="row-emoji" aria-hidden>{i.icon}</span>
-              <span className="row-main">
-                <span className="row-title">{i.title}</span>
-                <span className="muted small">{i.sub}</span>
+            <Link href={i.href} className="ls-row">
+              <i.icon className="ico ls-lead" aria-hidden />
+              <span className="ls-main">
+                <span className="ls-title">{i.title}</span>
+                <span className="ls-sub">{i.sub}</span>
               </span>
-              <span className="chev muted" aria-hidden>›</span>
+              <ChevronRight className="ico ls-chev" aria-hidden />
             </Link>
           </li>
         ))}

@@ -1,4 +1,5 @@
 "use client";
+import { ArrowDown, ArrowUp, Plus, X } from "lucide-react";
 import { MAX_SERVINGS, MIN_SERVINGS, NO_AMOUNT_UNIT, UNITS } from "@/lib/recipe";
 import type { RecipeDTO } from "@/lib/constants";
 
@@ -41,15 +42,15 @@ function move<T>(list: T[], i: number, d: number): T[] {
 
 function RowTools({ i, n, onMove, onRemove, label }: { i: number; n: number; onMove: (d: number) => void; onRemove: () => void; label: string }) {
   return (
-    <div className="row-tools">
-      <button type="button" className="tool" aria-label={`${label}: yuqoriga`} disabled={i === 0} onClick={() => onMove(-1)}>
-        ↑
+    <div className="rc-tools">
+      <button type="button" className="rc-tool" aria-label={`${label}: yuqoriga`} disabled={i === 0} onClick={() => onMove(-1)}>
+        <ArrowUp className="ico" />
       </button>
-      <button type="button" className="tool" aria-label={`${label}: pastga`} disabled={i === n - 1} onClick={() => onMove(1)}>
-        ↓
+      <button type="button" className="rc-tool" aria-label={`${label}: pastga`} disabled={i === n - 1} onClick={() => onMove(1)}>
+        <ArrowDown className="ico" />
       </button>
-      <button type="button" className="tool danger" aria-label={`${label}: o'chirish`} onClick={onRemove}>
-        ✕
+      <button type="button" className="rc-tool danger" aria-label={`${label}: o'chirish`} onClick={onRemove}>
+        <X className="ico" />
       </button>
     </div>
   );
@@ -62,7 +63,7 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
     onChange({ ...value, steps: value.steps.map((st, k) => (k === i ? { ...st, ...patch } : st)) });
 
   return (
-    <div className="recipe-editor">
+    <div className="rc-editor">
       <label className="label" htmlFor="servings">
         Necha kishilik (miqdorlar shunga yoziladi)
       </label>
@@ -79,10 +80,10 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
         ))}
       </select>
 
-      <p className="label">Masalliqlar ({value.items.length})</p>
-      <div className="edit-list">
+      <p className="rc-eyebrow">Masalliqlar ({value.items.length})</p>
+      <div className="rc-edit-list">
         {value.items.map((it, i) => (
-          <div key={it.key} className="edit-item">
+          <div key={it.key} className="rc-edit-item">
             <input
               className="input"
               placeholder="Masalan: Guruch"
@@ -91,9 +92,9 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
               aria-label={`${i + 1}-masalliq nomi`}
               onChange={(e) => setItem(i, { name: e.target.value })}
             />
-            <div className="edit-item-row">
+            <div className="rc-edit-row">
               <input
-                className="input amount-input"
+                className="input rc-amount-input"
                 inputMode="decimal"
                 placeholder={it.unit === NO_AMOUNT_UNIT ? "—" : "Miqdor"}
                 disabled={it.unit === NO_AMOUNT_UNIT}
@@ -101,7 +102,7 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
                 aria-label={`${i + 1}-masalliq miqdori`}
                 onChange={(e) => setItem(i, { amount: e.target.value })}
               />
-              <select className="input unit-select" value={it.unit} aria-label={`${i + 1}-masalliq birligi`} onChange={(e) => setItem(i, { unit: e.target.value })}>
+              <select className="input rc-unit-select" value={it.unit} aria-label={`${i + 1}-masalliq birligi`} onChange={(e) => setItem(i, { unit: e.target.value })}>
                 {UNITS.map((u) => (
                   <option key={u} value={u}>
                     {u}
@@ -121,27 +122,26 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
       </div>
       <button
         type="button"
-        className="btn btn-soft add-btn"
+        className="btn btn-secondary rc-add-btn"
         onClick={() => onChange({ ...value, items: [...value.items, { key: key(), name: "", amount: "", unit: "g" }] })}
       >
-        + Masalliq qo&apos;shish
+        <Plus className="ico" aria-hidden /> Masalliq qo&apos;shish
       </button>
 
-      <p className="label">Qadamlar ({value.steps.length})</p>
-      <div className="edit-list">
+      <p className="rc-eyebrow">Qadamlar ({value.steps.length})</p>
+      <div className="rc-edit-list">
         {value.steps.map((st, i) => (
-          <div key={st.key} className="edit-item">
-            <div className="edit-step-head">
-              <span className="step-num">{i + 1}</span>
+          <div key={st.key} className="rc-edit-item">
+            <div className="rc-edit-head">
+              <span className="rc-step-num">{i + 1}</span>
               <input
-                className="input minutes-input"
+                className="input rc-minutes-input"
                 inputMode="numeric"
-                placeholder="⏱ daq"
+                placeholder="daq"
                 value={st.minutes}
                 aria-label={`${i + 1}-qadam daqiqasi (ixtiyoriy)`}
                 onChange={(e) => setStep(i, { minutes: e.target.value.replace(/\D/g, "") })}
               />
-              {st.minutes && <span className="muted small">daq</span>}
               <RowTools
                 i={i}
                 n={value.steps.length}
@@ -151,7 +151,7 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
               />
             </div>
             <textarea
-              className="input textarea"
+              className="input rc-textarea"
               rows={3}
               maxLength={600}
               placeholder="Nima qilish kerak?"
@@ -164,10 +164,10 @@ export default function RecipeEditor({ value, onChange }: { value: EditRecipe; o
       </div>
       <button
         type="button"
-        className="btn btn-soft add-btn"
+        className="btn btn-secondary rc-add-btn"
         onClick={() => onChange({ ...value, steps: [...value.steps, { key: key(), text: "", minutes: "" }] })}
       >
-        + Qadam qo&apos;shish
+        <Plus className="ico" aria-hidden /> Qadam qo&apos;shish
       </button>
     </div>
   );

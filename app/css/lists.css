@@ -1,0 +1,107 @@
+/* lists.css — Bozorlik, Menyu, Hafta, Tarix, Statistika, Oila (dizayn: docs/design/DESIGN.md) */
+
+/* ---- sarlavha ---- */
+.ls-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; }
+.ls-head h1 { font-family: var(--font-display); font-size: var(--fs-20); font-weight: 600; letter-spacing: -0.01em; line-height: 1.25; display: flex; align-items: center; gap: 8px; }
+.ls-head h1 .ico { width: 20px; height: 20px; color: var(--primary); }
+.ls-hint { color: var(--hint); font-size: var(--fs-14); margin-top: 2px; }
+.ls-eyebrow { font-size: var(--fs-12); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--hint); }
+.ls-section { display: flex; flex-direction: column; gap: 6px; }
+.ls-section-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 32px; }
+.ls-empty { color: var(--hint); font-size: var(--fs-14); }
+.ls-empty a { color: var(--primary); font-weight: 600; display: inline-flex; align-items: center; min-height: 44px; }
+.ls-error { color: var(--danger); font-size: var(--fs-14); }
+
+/* ---- umumiy tekis ro'yxat ---- */
+.ls-list { list-style: none; border-top: 1px solid var(--line); }
+.ls-list > li { border-bottom: 1px solid var(--line); }
+.ls-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 2px; width: 100%; text-align: left; color: var(--text); transition: transform var(--dur) ease, opacity var(--dur) ease; }
+.ls-row:active { transform: scale(0.97); }
+.ls-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ls-title { font-weight: 600; font-size: var(--fs-16); overflow-wrap: anywhere; }
+.ls-sub { color: var(--hint); font-size: var(--fs-14); display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.ls-sub .ico { width: 14px; height: 14px; }
+.ls-chev { color: var(--hint); width: 20px; height: 20px; flex-shrink: 0; }
+.ls-lead { color: var(--primary); width: 22px; height: 22px; flex-shrink: 0; }
+
+/* ---- matnli tugmalar ---- */
+.ls-text-btn { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 8px; font-size: var(--fs-14); font-weight: 600; color: var(--primary); border-radius: var(--r-sm); transition: transform var(--dur) ease, background var(--dur) ease; }
+.ls-text-btn:hover { background: var(--flat); }
+.ls-text-btn:active { transform: scale(0.97); }
+.ls-text-btn.danger { color: var(--danger); }
+.ls-text-btn:disabled { opacity: 0.5; }
+.ls-text-btn .ico { width: 16px; height: 16px; }
+
+/* ---- bozorlik ---- */
+.ls-add { display: flex; align-items: center; gap: 8px; }
+.ls-add .input { min-height: 44px; }
+.ls-add .ls-name { flex: 1; min-width: 0; }
+.ls-add .ls-amt { width: 72px; flex-shrink: 0; }
+.ls-add .ls-unit { width: 84px; flex-shrink: 0; padding-left: 8px; padding-right: 4px; }
+.ls-add .iconbtn { background: var(--primary); color: var(--primary-ink); }
+.ls-add .iconbtn:hover { background: var(--primary); }
+.ls-add .iconbtn:disabled { opacity: 0.45; }
+
+.ls-check { position: relative; display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 8px 2px; cursor: pointer; transition: opacity var(--dur) ease; }
+.ls-check input { position: absolute; opacity: 0; width: 44px; height: 44px; left: 0; margin: 0; cursor: pointer; }
+.ls-box { width: 24px; height: 24px; border-radius: 7px; border: 2px solid var(--hint); display: inline-grid; place-items: center; flex-shrink: 0; color: transparent; transition: background var(--dur) ease, border-color var(--dur) ease, transform var(--dur) ease; }
+.ls-box .ico { width: 16px; height: 16px; stroke-width: 3; }
+.ls-check input:checked + .ls-box { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
+.ls-check input:focus-visible + .ls-box { outline: 2px solid var(--primary); outline-offset: 2px; }
+.ls-check:active .ls-box { transform: scale(0.9); }
+.ls-amount { color: var(--hint); font-size: var(--fs-14); font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+.ls-check.done { opacity: 0.6; }
+.ls-check.done .ls-title { text-decoration: line-through; font-weight: 500; }
+
+/* ---- haftalik menyu ---- */
+.ls-meals { display: flex; gap: 8px; flex-wrap: wrap; }
+.ls-meals .chip { display: inline-flex; align-items: center; gap: 6px; }
+.ls-meals .chip .ico { width: 16px; height: 16px; }
+.ls-note { color: var(--ok); font-size: var(--fs-14); font-weight: 500; display: flex; align-items: center; gap: 6px; }
+.ls-note .ico { width: 16px; height: 16px; }
+.ls-day { width: 64px; flex-shrink: 0; display: flex; flex-direction: column; }
+.ls-day b { font-size: var(--fs-14); font-weight: 600; }
+.ls-day span { font-size: var(--fs-12); color: var(--hint); }
+.ls-warn { color: var(--hint); font-size: var(--fs-12); display: flex; align-items: center; gap: 4px; }
+.ls-warn .ico { width: 14px; height: 14px; }
+.ls-actions { display: flex; flex-direction: column; gap: 10px; }
+.ls-actions .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* ---- tarix ---- */
+.ls-group { display: flex; flex-direction: column; gap: 4px; }
+
+/* ---- statistika ---- */
+.ls-month { display: flex; align-items: center; gap: 2px; }
+.ls-month b { font-size: var(--fs-14); font-weight: 600; min-width: 92px; text-align: center; }
+.ls-month .iconbtn:disabled { opacity: 0.35; }
+.ls-total { display: flex; flex-direction: column; gap: 0; }
+.ls-big { font-family: var(--font-display); font-size: var(--fs-36); font-weight: 600; color: var(--primary); line-height: 1.15; }
+.ls-bars { list-style: none; display: flex; flex-direction: column; gap: 12px; }
+.ls-bar-top { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin-bottom: 4px; }
+.ls-bar-label { font-size: var(--fs-14); font-weight: 500; overflow-wrap: anywhere; }
+.ls-bar-val { font-size: var(--fs-14); color: var(--hint); font-weight: 500; flex-shrink: 0; }
+.ls-track { display: block; height: 8px; border-radius: 4px; background: var(--flat); overflow: hidden; }
+.ls-fill { display: block; height: 100%; width: 100%; border-radius: 4px; background: var(--primary); transform-origin: left; transition: transform 250ms ease; }
+.ls-fill.cat { background: var(--cat-ink); }
+
+/* ---- oila ---- */
+.ls-invite { display: flex; flex-direction: column; gap: 10px; }
+.ls-code-row { display: flex; align-items: center; gap: 8px; background: var(--flat); border-radius: var(--r-md); padding: 8px 8px 8px 16px; }
+.ls-code { flex: 1; font-family: var(--font-display); font-size: var(--fs-28); font-weight: 600; letter-spacing: 0.14em; user-select: all; overflow-wrap: anywhere; }
+.ls-code-row .iconbtn.ok { color: var(--ok); }
+.ls-invite .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; }
+.ls-invite .ls-text-btn { align-self: flex-start; }
+.ls-member { padding: 4px 2px; }
+.ls-member .ls-row { padding-left: 0; padding-right: 0; }
+.ls-tools { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 0 0 8px 36px; }
+.ls-tools .chip { display: inline-flex; align-items: center; gap: 6px; }
+.ls-tools .chip .ico { width: 16px; height: 16px; }
+.ls-notify .chip { display: inline-flex; align-items: center; gap: 6px; }
+.ls-notify .chip .ico { width: 16px; height: 16px; }
+.ls-bottom { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-top: 8px; }
+.ls-bottom .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; width: 100%; }
+
+@media (prefers-reduced-motion: reduce) {
+  .ls-row, .ls-check, .ls-box, .ls-fill, .ls-text-btn { transition: none; }
+  .ls-row:active, .ls-text-btn:active, .ls-check:active .ls-box { transform: none; }
+}

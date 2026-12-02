@@ -18,3 +18,6 @@ async function RecipeLoader({ params }: { params: PageProps<"/retsept/[id]">["pa
   const { id } = await params;
   return <RecipeView id={Number(id)} />;
 }
+
+// Kontent Telegram avtorizatsiyasidan keyin mijozda chiqadi (AppProvider) — instant-navigation tekshiruvi bu yerda ma'no emas.
+export const instant = false;

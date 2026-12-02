@@ -1,17 +1,23 @@
 "use client";
 import { useEffect, useMemo, useState } from "react";
+import { Hand, Search, X } from "lucide-react";
 import PlanSheet, { type PlanResult } from "./PlanSheet";
 import { categoryOf, type DishDTO } from "@/lib/constants";
 import { api, normalize } from "@/lib/client";
 import { hapticNotify } from "@/lib/telegram";
 import type { WishDTO } from "@/lib/types";
+import { CatCircle, MetaRow } from "./ui";
 
-/** "Xohlanganlar" ro'yxati + "🙋 Men buni xohlayman" (hamma a'zo). Oshpaz xohlangan ovqatni rejaga qo'sha oladi. */
-export default function WishPanel({ canPlan, onPlanned }: { canPlan: boolean; onPlanned?: () => void }) {
+/** "Xohlanganlar" ro'yxati (bo'lsa) + "Men buni xohlayman" (hamma a'zo). Oshpaz xohlangan ovqatni rejaga qo'sha oladi. */
+export default function WishPanel({ canPlan, onPlanned, onSheet }: { canPlan: boolean; onPlanned?: () => void; onSheet?: (open: boolean) => void }) {
   const [wishes, setWishes] = useState<WishDTO[] | null>(null);
   const [picking, setPicking] = useState(false);
   const [planFor, setPlanFor] = useState<WishDTO | null>(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    onSheet?.(picking || planFor !== null);
+  }, [picking, planFor, onSheet]);
 
   const load = () =>
     api<WishDTO[]>("/api/wishes")
@@ -39,39 +45,38 @@ export default function WishPanel({ canPlan, onPlanned }: { canPlan: boolean; on
   };
 
   return (
-    <section className="group wish-panel">
-      <h2 className="group-title row-between">
-        <span>🙋 Xohlanganlar</span>
-      </h2>
+    <section className="hm-wish">
       {error && <p className="error">{error}</p>}
       {wishes && wishes.length > 0 && (
-        <ul className="list">
-          {wishes.map((w) => (
-            <li key={w.dishId} className="row">
-              <span className="row-emoji" aria-hidden>
-                {categoryOf(w.category)?.emoji}
-              </span>
-              <span className="row-main">
-                <span className="row-title">{w.dishName}</span>
-                <span className="muted small">{w.members.map((m) => m.name).join(", ")} xohlayapti</span>
-              </span>
-              {canPlan && (
-                <button className="mini-btn" onClick={() => setPlanFor(w)}>
-                  Rejaga
-                </button>
-              )}
-              {w.mine && (
-                <button className="icon-btn" aria-label="So'rovni qaytarib olish" onClick={() => unwish(w.dishId)}>
-                  ✕
-                </button>
-              )}
-            </li>
-          ))}
-        </ul>
+        <>
+          <h2 className="hm-eyebrow hm-wish-title">Xohlanganlar</h2>
+          <ul className="flat-list">
+            {wishes.map((w) => (
+              <li key={w.dishId} className="hm-res">
+                <div className="flat-row">
+                  <CatCircle emoji={categoryOf(w.category)?.emoji ?? "🍽️"} category={w.category} size={40} />
+                  <span className="grow">
+                    <span className="title hm-res-title">{w.dishName}</span>
+                    <span className="hm-hint">{w.members.map((m) => m.name).join(", ")} xohlayapti</span>
+                  </span>
+                </div>
+                {canPlan && (
+                  <button className="hm-sm hm-tonal" onClick={() => setPlanFor(w)}>
+                    Rejaga
+                  </button>
+                )}
+                {w.mine && (
+                  <button className="iconbtn" aria-label="So'rovni qaytarib olish" onClick={() => unwish(w.dishId)}>
+                    <X className="ico" />
+                  </button>
+                )}
+              </li>
+            ))}
+          </ul>
+        </>
       )}
-      {wishes && wishes.length === 0 && <p className="muted small wish-empty">Hozircha so&apos;rov yo&apos;q.</p>}
-      <button className="btn btn-soft want-btn" onClick={() => setPicking(true)}>
-        🙋 Men buni xohlayman
+      <button className="hm-textbtn" onClick={() => setPicking(true)}>
+        <Hand className="ico" aria-hidden /> Men buni xohlayman
       </button>
 
       {picking && <DishPicker onPick={wish} onClose={() => setPicking(false)} />}
@@ -104,30 +109,31 @@ function DishPicker({ onPick, onClose }: { onPick: (id: number) => void; onClose
   }, [dishes, q]);
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet hm-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
           <h2>Nimani xohlaysiz?</h2>
-          <button className="icon-btn" aria-label="Yopish" onClick={onClose}>
-            ✕
+          <button className="iconbtn" aria-label="Yopish" onClick={onClose}>
+            <X className="ico" />
           </button>
         </div>
-        <input className="input" type="search" placeholder="🔍 Ovqat nomi…" value={q} autoFocus onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" />
-        <ul className="list">
+        <label className="hm-search-box">
+          <Search className="ico" aria-hidden />
+          <input className="input" type="search" placeholder="Ovqat nomi…" value={q} autoFocus onChange={(e) => setQ(e.target.value)} aria-label="Qidirish" />
+        </label>
+        <ul className="flat-list">
           {list.map((d) => (
             <li key={d.id}>
-              <button className="row row-btn" onClick={() => onPick(d.id)}>
-                <span className="row-emoji" aria-hidden>
-                  {categoryOf(d.category)?.emoji}
-                </span>
-                <span className="row-main">
-                  <span className="row-title">{d.name}</span>
-                  <span className="muted small">⏱ {d.cookTime} daq</span>
+              <button className="flat-row" onClick={() => onPick(d.id)}>
+                <CatCircle emoji={categoryOf(d.category)?.emoji ?? "🍽️"} category={d.category} size={40} />
+                <span className="grow">
+                  <span className="title hm-res-title">{d.name}</span>
+                  <MetaRow time={d.cookTime} />
                 </span>
               </button>
             </li>
           ))}
         </ul>
-        {dishes && list.length === 0 && <p className="muted center pad">Topilmadi</p>}
+        {dishes && list.length === 0 && <p className="hm-hint hm-center">Topilmadi</p>}
       </div>
     </div>
   );

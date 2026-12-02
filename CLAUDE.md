@@ -123,3 +123,6 @@ Og'irlik (`WEIGHTS`): uzoq qilinmagan, mavsum (bloklamaydi), kecha suyuq→quyuq
 - [ ] Telefonda qo'lda tekshirish (Wake Lock, taymer ovozi, haptic, swipe, requestWriteAccess, ulashish oynasi)
 
 @OXIRGI-ISH.md
+
+## Dizayn (6-bosqich)
+Dizayn tizimi: `docs/design/DESIGN.md` (tokenlar `app/globals.css` boshida, qobiq `app/css/shell.css`, sahifa uslublari `app/css/{home,recipe,lists}.css`). Ikonkalar — lucide-react, emoji faqat taom "rasmi" (`CatCircle`). Anor (`--cta`) faqat bitta asosiy amalda. Telegram ichida faqat bg/text/hint Telegram mavzusidan. Har `page.tsx` da `export const instant = false` (kontent Telegram auth'dan keyin chiqadi). Skrinshotlar: `docs/design/shots/`.

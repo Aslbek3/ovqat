@@ -1,5 +1,6 @@
 "use client";
 import { useEffect, useState } from "react";
+import { ChefHat, Minus, Moon, Plus, Sun, Sunrise, Users, X } from "lucide-react";
 import PrimaryAction from "./PrimaryAction";
 import Chip from "./Chip";
 import { MEALS, categoryOf, type MealKey } from "@/lib/constants";
@@ -8,6 +9,14 @@ import { addDays, dayKey, mealNow, relativeDayLabel } from "@/lib/dates";
 import { bindTgBackButton } from "@/lib/telegram";
 import type { GroupDTO, PlanDTO } from "@/lib/types";
 import { useApp } from "./AppProvider";
+import { CatCircle } from "./ui";
+
+/** Mahal ikonkasi (lucide) */
+export function MealIcon({ meal, className = "ico" }: { meal: string; className?: string }) {
+  if (meal === "nonushta") return <Sunrise className={className} aria-hidden />;
+  if (meal === "tushlik") return <Sun className={className} aria-hidden />;
+  return <Moon className={className} aria-hidden />;
+}
 
 export type PlanResult = { plan: PlanDTO; previous: PlanDTO | null; kind: "new" | "changed" };
 
@@ -61,13 +70,14 @@ export default function PlanSheet({
 
   return (
     <div className="sheet-backdrop" onClick={onClose}>
-      <div className="sheet" onClick={(e) => e.stopPropagation()}>
+      <div className="sheet hm-sheet" onClick={(e) => e.stopPropagation()}>
         <div className="sheet-head">
-          <h2>
-            {cat?.emoji} {dish.name}
+          <h2 className="hm-sheet-title">
+            <CatCircle emoji={cat?.emoji ?? "🍽️"} category={dish.category} size={40} />
+            <span>{dish.name}</span>
           </h2>
-          <button className="icon-btn" aria-label="Yopish" onClick={onClose}>
-            ✕
+          <button className="iconbtn" aria-label="Yopish" onClick={onClose}>
+            <X className="ico" />
           </button>
         </div>
 
@@ -84,7 +94,9 @@ export default function PlanSheet({
         <div className="chips">
           {MEALS.map((m) => (
             <Chip key={m.key} active={meal === m.key} onClick={() => setMeal(m.key)}>
-              {m.emoji} {m.label}
+              <span className="hm-chip-in">
+                <MealIcon meal={m.key} /> {m.label}
+              </span>
             </Chip>
           ))}
         </div>
@@ -93,7 +105,9 @@ export default function PlanSheet({
         <div className="chips">
           {cooks.map((c) => (
             <Chip key={c.id} active={cookId === c.id} onClick={() => setCookId(c.id)}>
-              👩‍🍳 {c.id === me.me!.id ? "Men" : c.name}
+              <span className="hm-chip-in">
+                <ChefHat className="ico" aria-hidden /> {c.id === me.me!.id ? "Men" : c.name}
+              </span>
             </Chip>
           ))}
           <Chip active={cookId === null} onClick={() => setCookId(null)}>
@@ -102,21 +116,23 @@ export default function PlanSheet({
         </div>
 
         <p className="label">Bozorlik uchun kishi soni</p>
-        <div className="servings-card">
-          <span className="servings-label">👥 {people} kishi</span>
-          <div className="stepper">
+        <div className="hm-servings">
+          <span className="hm-servings-label">
+            <Users className="ico" aria-hidden /> {people} kishi
+          </span>
+          <div className="hm-stepper">
             <button type="button" aria-label="Kamaytirish" disabled={people <= 1} onClick={() => setPeople(people - 1)}>
-              −
+              <Minus className="ico" />
             </button>
-            <span className="stepper-value">{people}</span>
+            <span className="hm-stepper-value">{people}</span>
             <button type="button" aria-label="Ko'paytirish" disabled={people >= 20} onClick={() => setPeople(people + 1)}>
-              +
+              <Plus className="ico" />
             </button>
           </div>
         </div>
 
         {error && <p className="error">{error}</p>}
-        <PrimaryAction text="Rejaga qo'shish" onClick={save} loading={busy} disabled={!date} />
+        <PrimaryAction text="Rejaga qo'shish" onClick={save} loading={busy} disabled={!date} inline />
       </div>
     </div>
   );

@@ -1,0 +1,699 @@
+/* recipe.css — retsept, pishirish rejimi, tahrirlagich, ovqatlar ro'yxati (dizayn: docs/design/DESIGN.md) */
+
+/* ---------- umumiy ---------- */
+.rc-eyebrow {
+  font-family: var(--font-body);
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hint);
+  margin-top: 6px;
+}
+.rc-hint {
+  font-size: var(--fs-14);
+  color: var(--hint);
+}
+.rc-page-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+.rc-page-title .ico {
+  width: 22px;
+  height: 22px;
+  color: var(--primary);
+}
+.rc-btn {
+  width: 100%;
+  min-height: 48px;
+  border-radius: var(--r-md);
+}
+
+/* ---------- retsept: hero ---------- */
+.rc-page {
+  padding-bottom: calc(var(--nav-h) + 96px);
+}
+.rc-hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 8px 16px 20px;
+  background: var(--cat-bg);
+  color: var(--cat-ink);
+  border-radius: var(--r-lg);
+}
+.rc-hero-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: calc(100% + 16px);
+  margin: 0 -8px;
+}
+.rc-hero .rc-hero-btn {
+  color: var(--cat-ink);
+}
+.rc-hero .rc-hero-btn:hover {
+  background: color-mix(in srgb, var(--cat-ink) 12%, transparent);
+}
+.rc-hero-circle {
+  background: color-mix(in srgb, var(--paper) 55%, var(--cat-bg));
+}
+.rc-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-28);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  overflow-wrap: anywhere;
+}
+.rc-hero .rc-hero-meta {
+  color: var(--cat-ink);
+}
+.rc-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-size: var(--fs-12);
+  font-weight: 600;
+  color: var(--cat-ink);
+  background: color-mix(in srgb, var(--paper) 55%, transparent);
+}
+.rc-status .ico {
+  width: 14px;
+  height: 14px;
+}
+.rc-status.ok {
+  color: var(--ok);
+}
+
+/* menyu */
+.rc-menu-wrap {
+  position: relative;
+}
+.rc-menu-scrim {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  background: transparent;
+  cursor: default;
+}
+.rc-menu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 31;
+  min-width: 230px;
+  padding: 4px;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
+  border-radius: var(--r-md);
+  box-shadow: 0 6px 24px rgb(0 0 0 / 0.14);
+  animation: rc-pop var(--dur) ease;
+  transform-origin: top right;
+}
+.rc-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-14);
+  font-weight: 500;
+  text-align: left;
+  color: var(--text);
+  transition: transform var(--dur) ease, background var(--dur) ease;
+}
+.rc-menu-item:hover {
+  background: var(--flat);
+}
+.rc-menu-item:active {
+  transform: scale(0.97);
+}
+
+/* ---------- retsept: porsiya, masalliq, qadam ---------- */
+.rc-servings {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+}
+.rc-stepper {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.rc-step-btn {
+  background: var(--flat);
+  color: var(--text);
+}
+.rc-step-btn:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.rc-step-value {
+  min-width: 36px;
+  text-align: center;
+  font-size: var(--fs-20);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+.rc-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rc-section-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.rc-ing {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 6px 2px;
+  cursor: pointer;
+  transition: opacity var(--dur) ease;
+}
+.rc-ing input {
+  position: absolute;
+  opacity: 0;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  cursor: pointer;
+}
+.rc-check {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
+  border: 1.5px solid var(--hint);
+  color: transparent;
+  flex-shrink: 0;
+  transition: background var(--dur) ease, border-color var(--dur) ease;
+}
+.rc-check .ico {
+  width: 16px;
+  height: 16px;
+  stroke-width: 3;
+}
+.rc-ing input:checked + .rc-check {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--primary-ink);
+}
+.rc-ing input:focus-visible + .rc-check {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+.rc-ing-name {
+  flex: 1;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--text);
+}
+.rc-ing-amount {
+  color: var(--hint);
+  font-size: var(--fs-14);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.rc-ing.done {
+  opacity: 0.5;
+}
+.rc-ing.done .rc-ing-name {
+  text-decoration: line-through;
+}
+.rc-steps {
+  list-style: none;
+  border-top: 1px solid var(--line);
+}
+.rc-step {
+  display: flex;
+  gap: 12px;
+  padding: 14px 2px;
+  border-bottom: 1px solid var(--line);
+}
+.rc-step-num {
+  display: inline-grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--cat-bg, var(--flat));
+  color: var(--cat-ink, var(--text));
+  font-size: var(--fs-14);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  flex-shrink: 0;
+}
+.rc-step-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  line-height: 1.5;
+}
+.rc-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rc-empty {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- pishirish rejimi ---------- */
+.rc-cook {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: flex;
+  flex-direction: column;
+  background: var(--paper);
+  color: var(--text);
+  padding-top: env(safe-area-inset-top);
+  animation: rc-fade var(--dur) ease;
+}
+.rc-cook-top {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+}
+.rc-cook-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  color: var(--hint);
+}
+.rc-cook-count {
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--hint);
+  font-variant-numeric: tabular-nums;
+}
+.rc-cook-progress,
+.rc-cook-bar {
+  height: 4px;
+  background: var(--flat);
+  overflow: hidden;
+}
+.rc-cook-progress span,
+.rc-cook-bar span {
+  display: block;
+  height: 100%;
+  background: var(--primary);
+  transform-origin: left;
+  transition: transform 250ms ease;
+}
+.rc-cook-bar {
+  border-radius: 999px;
+  width: 100%;
+}
+.rc-cook-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  align-self: center;
+  min-height: 44px;
+  margin-top: 8px;
+  padding: 0 14px;
+  border-radius: 999px;
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--fs-14);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  transition: transform var(--dur) ease;
+}
+.rc-cook-chip:active {
+  transform: scale(0.97);
+}
+.rc-cook-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 16px;
+  padding: 16px 20px;
+  overflow-y: auto;
+  touch-action: pan-y;
+}
+.rc-cook-label {
+  font-size: var(--fs-12);
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--hint);
+}
+.rc-cook-text {
+  font-size: var(--fs-28);
+  font-weight: 500;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+  animation: rc-step-in 220ms ease;
+}
+.rc-cook-timer {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 12px;
+  margin-top: 8px;
+}
+.rc-cook-start {
+  min-height: 56px;
+  border-radius: var(--r-md);
+  font-size: var(--fs-16);
+}
+.rc-cook-clock {
+  font-size: var(--fs-36);
+  font-weight: 700;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+}
+.rc-cook-timer-actions {
+  display: flex;
+  gap: 10px;
+}
+.rc-cook-timer-actions .btn {
+  flex: 1;
+  min-height: 48px;
+  border-radius: var(--r-md);
+}
+.rc-cook-stop {
+  color: var(--hint);
+  background: var(--flat);
+}
+.rc-cook-nav {
+  display: flex;
+  gap: 10px;
+  padding: 12px 16px calc(16px + env(safe-area-inset-bottom));
+}
+.rc-cook-nav-btn {
+  flex: 1;
+  min-height: 60px;
+  font-size: var(--fs-16);
+  font-weight: 700;
+  border-radius: var(--r-md);
+  white-space: nowrap;
+}
+.rc-cook-nav-btn:disabled {
+  opacity: 0.4;
+}
+.rc-alarm {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: color-mix(in srgb, var(--paper) 88%, transparent);
+  animation: rc-fade var(--dur) ease;
+}
+.rc-alarm-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  max-width: 360px;
+  padding: 28px 20px 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--r-lg);
+  text-align: center;
+}
+.rc-alarm-card .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+.rc-alarm-icon {
+  display: inline-grid;
+  place-items: center;
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+  background: var(--primary-soft);
+  color: var(--primary);
+  animation: rc-ring 900ms ease-in-out infinite;
+}
+.rc-alarm-icon .ico {
+  width: 32px;
+  height: 32px;
+}
+.rc-alarm-title {
+  font-family: var(--font-display);
+  font-size: var(--fs-20);
+  font-weight: 600;
+}
+
+/* ---------- retsept tahrirlagich ---------- */
+.rc-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.rc-edit-list {
+  display: flex;
+  flex-direction: column;
+  border-top: 1px solid var(--line);
+}
+.rc-edit-item {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.rc-edit-row,
+.rc-edit-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.rc-amount-input {
+  flex: 1;
+  min-width: 0;
+}
+.rc-unit-select {
+  width: 84px;
+  flex-shrink: 0;
+  padding: 0 8px;
+}
+.rc-minutes-input {
+  width: 90px;
+}
+.rc-edit-head .rc-step-num {
+  width: 24px;
+  height: 24px;
+  font-size: var(--fs-12);
+}
+.rc-edit-head .rc-tools {
+  margin-left: auto;
+}
+.rc-textarea {
+  min-height: 80px;
+  padding: 12px 16px;
+  resize: vertical;
+  line-height: 1.4;
+}
+.rc-tools {
+  display: inline-flex;
+  flex-shrink: 0;
+}
+.rc-tool {
+  display: inline-grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  color: var(--hint);
+  transition: transform var(--dur) ease, background var(--dur) ease;
+}
+.rc-tool:hover {
+  background: var(--flat);
+}
+.rc-tool:active {
+  transform: scale(0.97);
+}
+.rc-tool:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.rc-tool.danger {
+  color: var(--danger);
+}
+.rc-add-btn {
+  align-self: flex-start;
+  min-height: 44px;
+  border-radius: var(--r-md);
+}
+
+/* ---------- ovqatlar ro'yxati ---------- */
+.rc-add-dish {
+  min-height: 44px;
+  border-radius: var(--r-md);
+}
+.rc-search {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.rc-search .segments {
+  margin-top: 0;
+}
+.rc-search-field {
+  position: relative;
+  display: block;
+}
+.rc-search-field .ico {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--hint);
+  pointer-events: none;
+}
+.rc-search-field input {
+  padding-left: 42px;
+  background: var(--flat);
+  border-color: transparent;
+}
+.rc-dish-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.rc-dish-main {
+  flex: 1;
+  min-width: 0;
+  transition: opacity var(--dur) ease;
+}
+.rc-dish-row.is-hidden .rc-dish-main {
+  opacity: 0.5;
+}
+.rc-dish-name {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 8px;
+  font-weight: 600;
+}
+.rc-tag {
+  font-size: var(--fs-12);
+  font-weight: 500;
+  color: var(--hint);
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--flat);
+}
+.rc-fav.on {
+  color: var(--primary);
+}
+.rc-text-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 10px;
+  font-size: var(--fs-14);
+  font-weight: 600;
+  color: var(--primary);
+  border-radius: var(--r-sm);
+  transition: transform var(--dur) ease;
+}
+.rc-text-btn:active {
+  transform: scale(0.97);
+}
+.rc-dot {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--cat-ink);
+  margin-right: 6px;
+}
+.rc-save {
+  flex: 1;
+  min-height: 52px;
+  border-radius: var(--r-md);
+}
+.rc-remove {
+  min-height: 52px;
+  border-radius: var(--r-md);
+}
+
+/* ---------- harakat ---------- */
+@keyframes rc-fade {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes rc-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+}
+@keyframes rc-step-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@keyframes rc-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  25% {
+    transform: rotate(-12deg);
+  }
+  75% {
+    transform: rotate(12deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rc-menu,
+  .rc-cook,
+  .rc-cook-text,
+  .rc-alarm,
+  .rc-alarm-icon {
+    animation: none;
+  }
+  .rc-cook-progress span,
+  .rc-cook-bar span,
+  .rc-ing,
+  .rc-check {
+    transition: none;
+  }
+  .rc-menu-item:active,
+  .rc-tool:active,
+  .rc-text-btn:active,
+  .rc-cook-chip:active {
+    transform: none;
+  }
+}

@@ -1,0 +1,145 @@
+/* home.css — Bosh sahifa (docs/design/DESIGN.md). Prefiks: hm- */
+
+.hm-page { gap: 16px; }
+
+/* ---- Sarlavha ---- */
+.hm-head h1 { font-size: var(--fs-28); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.hm-date { margin-top: 4px; color: var(--hint); font-size: var(--fs-14); }
+.hm-hint { color: var(--hint); font-size: var(--fs-14); line-height: 1.4; }
+.hm-center { text-align: center; padding: 24px 0; }
+.hm-eyebrow { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-12); font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--hint); }
+.hm-ok { display: inline-flex; align-items: center; gap: 4px; color: var(--ok); font-weight: 600; text-transform: none; letter-spacing: 0; }
+
+/* ---- Qidiruv ---- */
+.hm-search { display: flex; flex-direction: column; gap: 8px; }
+.hm-search-box { position: relative; display: block; }
+.hm-search-box > .ico { position: absolute; left: 14px; top: 50%; width: 18px; height: 18px; transform: translateY(-50%); color: var(--hint); pointer-events: none; }
+.hm-search-box .input { width: 100%; min-height: 44px; padding-left: 42px; border-radius: var(--r-md); background: var(--flat); border-color: transparent; font-size: var(--fs-14); }
+.hm-notice { display: flex; align-items: center; gap: 6px; color: var(--ok); font-size: var(--fs-14); font-weight: 500; }
+.hm-res { display: flex; align-items: center; gap: 8px; }
+.hm-res > .flat-row { flex: 1; min-width: 0; }
+.hm-res-title { display: block; font-size: var(--fs-16); }
+.hm-res-empty { padding: 14px 2px; }
+.hm-res .grow { display: flex; flex-direction: column; gap: 2px; }
+
+/* ---- Kichik tugmalar ---- */
+.hm-sm { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: var(--r-sm); font-size: var(--fs-14); font-weight: 600; white-space: nowrap; flex-shrink: 0; transition: transform var(--dur) ease, background var(--dur) ease, opacity var(--dur) ease; }
+.hm-tonal { background: var(--primary-soft); color: var(--primary); }
+.hm-sm:active, .hm-textbtn:active, .hm-fold-head:active, .hm-other:active, .hm-recipe:active { transform: scale(0.97); }
+.hm-textbtn { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 4px; color: var(--primary); font-size: var(--fs-14); font-weight: 600; transition: transform var(--dur) ease; align-self: flex-start; }
+
+/* ---- Bugun kartasi (hero) ---- */
+.hm-plans { display: flex; flex-direction: column; gap: 12px; }
+.hm-hero { background: var(--surface); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.hm-hero-body { padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 14px; }
+.hm-hero-top { display: flex; align-items: center; gap: 14px; }
+.hm-hero-main { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+.hm-hero-name { font-size: var(--fs-28); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; }
+.hm-hero-name a { color: inherit; }
+.hm-hero-empty .hm-hero-body { gap: 8px; padding-bottom: 18px; }
+.hm-hero.done .hm-hero-name { color: var(--hint); }
+.hm-hero-info { display: flex; flex-direction: column; gap: 6px; }
+.hm-cook { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-14); color: var(--text); font-weight: 500; }
+.hm-cook .ico { color: var(--hint); }
+.hm-hero-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; }
+
+/* ---- Ovozlar ---- */
+.hm-votes { display: inline-flex; align-items: center; gap: 8px; }
+.vote-chip { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; min-width: 44px; padding: 0 14px; border-radius: 999px; background: var(--flat); color: var(--hint); font-size: var(--fs-14); font-weight: 600; transition: transform var(--dur) ease, background var(--dur) ease, color var(--dur) ease; }
+.vote-chip.on { background: var(--primary-soft); color: var(--primary); }
+.vote-chip.on.down { background: color-mix(in srgb, var(--danger) 12%, var(--surface)); color: var(--danger); }
+
+/* ---- Tekis qatorlar (qolgan rejalar) ---- */
+.hm-row { display: flex; flex-direction: column; gap: 6px; padding: 10px 2px; }
+.hm-row.done .hm-row-title { color: var(--hint); }
+.hm-row-main { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.hm-row-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.hm-row-title { font-weight: 600; font-size: var(--fs-16); overflow-wrap: anywhere; }
+.hm-row-title a { color: inherit; }
+.hm-row-meta { display: flex; flex-wrap: wrap; gap: 2px 12px; color: var(--hint); font-size: var(--fs-14); }
+.hm-row-meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.hm-row-meta .ico { width: 16px; height: 16px; }
+.hm-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding-left: 52px; }
+.hm-row-actions .iconbtn { margin-left: auto; }
+
+/* ---- Natija sahnasi ---- */
+.hm-stage-idle { display: none; }
+.hm-stage { display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 16px; scroll-margin-bottom: 140px; }
+.hm-reel { min-height: 160px; display: grid; place-items: center; background: var(--flat); border-radius: var(--r-lg); padding: 20px; text-align: center; }
+.hm-reel-name { font-family: var(--font-display); font-size: var(--fs-20); font-weight: 600; animation: hm-reel var(--dur) ease-out; }
+@keyframes hm-reel { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+.hm-other { width: 100%; min-height: 48px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; border-radius: var(--r-md); font-weight: 600; transition: transform var(--dur) ease; }
+.hm-empty { display: flex; flex-direction: column; gap: 6px; }
+.hm-empty-title { font-size: var(--fs-20); font-weight: 600; }
+.hm-empty .flat-list { margin-top: 6px; }
+.hm-empty .flat-row .ico { color: var(--hint); }
+.hm-link { color: var(--primary); font-weight: 600; }
+
+/* ---- Natija kartasi ("lahza") ---- */
+.hm-swipe { position: relative; }
+.hm-moment { position: relative; overflow: hidden; background: var(--cat-bg); color: var(--cat-ink); border-radius: var(--r-lg); padding: 14px 18px 18px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; touch-action: pan-y; user-select: none; -webkit-user-select: none; will-change: transform; }
+.hm-moment-top { width: 100%; display: flex; align-items: center; justify-content: space-between; }
+.hm-moment-top .iconbtn { color: var(--cat-ink); }
+.hm-moment-top .iconbtn.on { color: var(--primary); }
+.hm-moment-circle { background: color-mix(in srgb, var(--surface) 55%, transparent); }
+.hm-moment-name { font-size: var(--fs-28); font-weight: 600; line-height: 1.15; overflow-wrap: anywhere; color: var(--cat-ink); }
+.hm-moment-meta { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.hm-moment-meta .meta { justify-content: center; color: var(--hint); }
+.hm-season { display: inline-block; padding: 2px 12px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 55%, transparent); color: var(--text); font-size: var(--fs-12); font-weight: 600; }
+.hm-lines { display: flex; flex-direction: column; gap: 4px; }
+.hm-line { display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: var(--fs-14); color: var(--text); }
+.hm-line .ico { width: 16px; height: 16px; }
+.hm-fold-sm { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 10px; font-size: var(--fs-14); font-weight: 600; color: var(--cat-ink); transition: transform var(--dur) ease; }
+.hm-fold-sm:active { transform: scale(0.97); }
+.hm-ings-wrap { display: flex; flex-direction: column; align-items: center; }
+.hm-ings { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; padding-bottom: 4px; }
+.hm-ing { padding: 4px 12px; border-radius: 999px; background: color-mix(in srgb, var(--surface) 55%, transparent); font-size: var(--fs-14); color: var(--text); }
+.hm-ing.missing { background: transparent; border: 1px dashed var(--hint); color: var(--hint); }
+.hm-recipe { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; border-radius: 999px; font-size: var(--fs-14); font-weight: 600; color: var(--cat-ink); box-shadow: inset 0 0 0 1.5px currentColor; transition: transform var(--dur) ease; }
+.hm-tip { font-size: var(--fs-12); color: var(--hint); }
+
+/* surish paytida chekka nuri (opacity JS orqali, ref bilan) */
+.hm-edge { position: absolute; top: 0; bottom: 0; width: 45%; opacity: 0; pointer-events: none; display: flex; align-items: center; z-index: 1; }
+.hm-edge.left { left: 0; justify-content: flex-start; padding-left: 12px; background: linear-gradient(to right, color-mix(in srgb, var(--hint) 45%, transparent), transparent); }
+.hm-edge.right { right: 0; justify-content: flex-end; padding-right: 12px; background: linear-gradient(to left, color-mix(in srgb, var(--primary) 50%, transparent), transparent); }
+.hm-edge-tag { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 999px; background: var(--surface); font-size: var(--fs-12); font-weight: 600; }
+.hm-edge.left .hm-edge-tag { color: var(--hint); }
+.hm-edge.right .hm-edge-tag { color: var(--primary); }
+
+/* ---- Filtrlar ---- */
+.hm-active { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.hm-quick { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+.hm-quick::-webkit-scrollbar { display: none; }
+.hm-quick .chip { flex-shrink: 0; }
+.hm-chip-in { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; }
+.hm-chip-in .ico { width: 16px; height: 16px; }
+.hm-folds { border-top: 1px solid var(--line); }
+.hm-fold { border-bottom: 1px solid var(--line); }
+.hm-fold-head { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 52px; padding: 0 2px; text-align: left; font-size: var(--fs-16); font-weight: 500; transition: transform var(--dur) ease; }
+.hm-fold-head .ico { color: var(--hint); }
+.hm-fold-head .grow { flex: 1; min-width: 0; }
+.hm-fold-body { display: flex; flex-direction: column; gap: 10px; padding: 4px 2px 16px; }
+
+/* ---- Xohlanganlar ---- */
+.hm-wish { display: flex; flex-direction: column; gap: 6px; }
+.hm-wish-title { margin-bottom: 2px; }
+.hm-wish .flat-row .grow { display: flex; flex-direction: column; gap: 2px; }
+
+/* ---- Oyna (PlanSheet / DishPicker) ---- */
+.hm-sheet { display: flex; flex-direction: column; gap: 10px; }
+.hm-sheet-title { display: flex; align-items: center; gap: 12px; font-size: var(--fs-20); font-weight: 600; min-width: 0; }
+.hm-sheet-title span:last-child { min-width: 0; overflow-wrap: anywhere; }
+.hm-servings { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.hm-servings-label { display: inline-flex; align-items: center; gap: 8px; font-weight: 500; }
+.hm-servings-label .ico { color: var(--hint); }
+.hm-stepper { display: inline-flex; align-items: center; gap: 4px; background: var(--flat); border-radius: 999px; padding: 4px; }
+.hm-stepper button { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--surface); color: var(--primary); transition: transform var(--dur) ease, opacity var(--dur) ease; }
+.hm-stepper button:active { transform: scale(0.97); }
+.hm-stepper button:disabled { opacity: 0.35; }
+.hm-stepper-value { min-width: 36px; text-align: center; font-size: var(--fs-20); font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-reel-name { animation: none; }
+  .hm-sm:active, .hm-textbtn:active, .hm-fold-head:active, .hm-other:active, .hm-recipe:active, .hm-fold-sm:active, .hm-stepper button:active { transform: none; }
+  .hm-moment { will-change: auto; }
+}

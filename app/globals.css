@@ -1,62 +1,141 @@
-/* ============ Ranglar ============
-   --d-*  : standart ranglar (oddiy brauzer, prefers-color-scheme bo'yicha)
-   --c-*  : ilovada ishlatiladigan ranglar. Telegram ichida (html[data-tg])
-            Telegram yuborgan --tg-theme-* ranglariga o'tadi. */
+/* ============ Dizayn tokenlari — "zamonaviy o'zbek dasturxoni" ============
+   Asosiy rang: Rishton lojuvard ko'ki. Aksent (--cta, anor): FAQAT bitta asosiy CTA va muhim holatlar.
+   Taom turlari: 4 ta yumshoq rang (--suyuq/--quyuq/--xamirli/--salat). Miqdor va meta matnlar — oddiy yoki hint rangida.
+   Telegram ichida (html[data-tg]) faqat fon, matn va hint Telegram mavzusidan olinadi; asosiy rang va taom ranglari o'zimizniki. */
 :root {
-  --d-bg: #fbf6f0;
-  --d-surface: #ffffff;
-  --d-text: #2b2118;
-  --d-hint: #8b7c6d;
-  --d-accent: #e0621b;
-  --d-accent-text: #ffffff;
-  --d-danger: #d33a3a;
-  --c-ok: #2f9e57;
+  --font-display: var(--font-unbounded), "Segoe UI", system-ui, sans-serif;
+  --font-body: var(--font-onest), "Segoe UI", system-ui, sans-serif;
 
-  --c-bg: var(--d-bg);
-  --c-surface: var(--d-surface);
-  --c-text: var(--d-text);
-  --c-hint: var(--d-hint);
-  --c-accent: var(--d-accent);
-  --c-accent-text: var(--d-accent-text);
-  --c-danger: var(--d-danger);
+  /* o'lcham shkalasi */
+  --fs-12: 0.75rem;
+  --fs-14: 0.875rem;
+  --fs-16: 1rem;
+  --fs-20: 1.25rem;
+  --fs-28: 1.75rem;
+  --fs-36: 2.25rem;
+  --r-sm: 12px;
+  --r-md: 16px;
+  --r-lg: 24px;
+  --dur: 180ms;
 
-  /* Hosila ranglar — har qanday mavzuga o'zi moslashadi */
-  --c-border: color-mix(in srgb, var(--c-text) 11%, transparent);
-  --c-chip: color-mix(in srgb, var(--c-text) 6%, var(--c-surface));
-  --c-accent-soft: color-mix(in srgb, var(--c-accent) 14%, var(--c-surface));
+  /* yorug' mavzu */
+  --paper: #f5efe3;
+  --surface: #fffcf5;
+  --flat: #ece4d4;
+  --line: rgba(70, 52, 24, 0.16);
+  --text: #2b2217;
+  --hint: #6b6050;
+  --primary: #1f4e8c;
+  --primary-ink: #ffffff;
+  --cta: #b3322e;
+  --cta-ink: #ffffff;
+  --ok: #25704a;
+  --danger: #a3302b;
+  --suyuq-bg: #d8e9f2;
+  --suyuq-ink: #1a5073;
+  --quyuq-bg: #f5dfc3;
+  --quyuq-ink: #86470c;
+  --xamirli-bg: #efd8d0;
+  --xamirli-ink: #8a3828;
+  --salat-bg: #dbeacf;
+  --salat-ink: #35641f;
 
-  --radius: 18px;
   --nav-h: 64px;
+  --radius: 18px;
   color-scheme: light dark;
 }
 
+/* qorong'i mavzu (oddiy brauzer: tizim sozlamasi; Telegram ichida data-scheme belgilaydi) */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --d-bg: #17130f;
-    --d-surface: #231d17;
-    --d-text: #f3ebe2;
-    --d-hint: #a89887;
-    --d-accent: #f07a33;
-    --d-danger: #ff6b6b;
+  :root:not([data-scheme="light"]) {
+    --paper: #1b1611;
+    --surface: #251f18;
+    --flat: #2e271e;
+    --line: rgba(255, 238, 210, 0.15);
+    --text: #f1e9da;
+    --hint: #b4a892;
+    --primary: #8ab2ea;
+    --primary-ink: #0d1a2e;
+    --cta: #e8776d;
+    --cta-ink: #2a0c09;
+    --ok: #6fc394;
+    --danger: #f29087;
+    --suyuq-bg: #1f3645;
+    --suyuq-ink: #9fcbe5;
+    --quyuq-bg: #46321b;
+    --quyuq-ink: #edbd7e;
+    --xamirli-bg: #432a25;
+    --xamirli-ink: #eba899;
+    --salat-bg: #26391f;
+    --salat-ink: #add592;
   }
 }
-
-html[data-tg] {
-  --c-bg: var(--tg-theme-secondary-bg-color, var(--tg-theme-bg-color, var(--d-bg)));
-  --c-surface: var(--tg-theme-section-bg-color, var(--tg-theme-bg-color, var(--d-surface)));
-  --c-text: var(--tg-theme-text-color, var(--d-text));
-  --c-hint: var(--tg-theme-hint-color, var(--d-hint));
-  --c-accent: var(--tg-theme-button-color, var(--d-accent));
-  --c-accent-text: var(--tg-theme-button-text-color, var(--d-accent-text));
-  --c-danger: var(--tg-theme-destructive-text-color, var(--d-danger));
-}
-html[data-tg][data-scheme="light"] {
-  color-scheme: light;
-}
-html[data-tg][data-scheme="dark"] {
+html[data-scheme="dark"] {
+  --paper: #1b1611;
+  --surface: #251f18;
+  --flat: #2e271e;
+  --line: rgba(255, 238, 210, 0.15);
+  --text: #f1e9da;
+  --hint: #b4a892;
+  --primary: #8ab2ea;
+  --primary-ink: #0d1a2e;
+  --cta: #e8776d;
+  --cta-ink: #2a0c09;
+  --ok: #6fc394;
+  --danger: #f29087;
+  --suyuq-bg: #1f3645;
+  --suyuq-ink: #9fcbe5;
+  --quyuq-bg: #46321b;
+  --quyuq-ink: #edbd7e;
+  --xamirli-bg: #432a25;
+  --xamirli-ink: #eba899;
+  --salat-bg: #26391f;
+  --salat-ink: #add592;
   color-scheme: dark;
 }
+html[data-scheme="light"] {
+  color-scheme: light;
+}
 
+/* Telegram: FAQAT fon, matn, hint (va ulardan hosilalar). Asosiy rang, aksent va taom ranglariga TEGILMAYDI. */
+html[data-tg] {
+  --paper: var(--tg-theme-bg-color, #f5efe3);
+  --surface: var(--tg-theme-secondary-bg-color, #fffcf5);
+  --text: var(--tg-theme-text-color, #2b2217);
+  --hint: var(--tg-theme-hint-color, #6b6050);
+  --flat: color-mix(in srgb, var(--text) 8%, var(--paper));
+  --line: color-mix(in srgb, var(--text) 15%, transparent);
+}
+html[data-tg][data-scheme="dark"] {
+  --paper: var(--tg-theme-bg-color, #1b1611);
+  --surface: var(--tg-theme-secondary-bg-color, #251f18);
+  --text: var(--tg-theme-text-color, #f1e9da);
+  --hint: var(--tg-theme-hint-color, #b4a892);
+}
+
+/* hosila tokenlar (har qanday mavzuga moslashadi) + eski nomlar (alias) */
+:root,
+html[data-tg] {
+  --primary-soft: color-mix(in srgb, var(--primary) 13%, var(--paper));
+  --c-bg: var(--paper);
+  --c-surface: var(--surface);
+  --c-text: var(--text);
+  --c-hint: var(--hint);
+  --c-accent: var(--primary);
+  --c-accent-text: var(--primary-ink);
+  --c-accent-soft: var(--primary-soft);
+  --c-border: var(--line);
+  --c-chip: var(--flat);
+  --c-danger: var(--danger);
+  --c-ok: var(--ok);
+}
+
+/* taom turi ranglari: element ichida var(--cat-bg) / var(--cat-ink) */
+.cat-suyuq { --cat-bg: var(--suyuq-bg); --cat-ink: var(--suyuq-ink); }
+.cat-quyuq { --cat-bg: var(--quyuq-bg); --cat-ink: var(--quyuq-ink); }
+.cat-xamirli { --cat-bg: var(--xamirli-bg); --cat-ink: var(--xamirli-ink); }
+.cat-salat { --cat-bg: var(--salat-bg); --cat-ink: var(--salat-ink); }
+.cat-none { --cat-bg: var(--flat); --cat-ink: var(--text); }
 /* ============ Asos ============ */
 * {
   box-sizing: border-box;
@@ -67,7 +146,7 @@ html,
 body {
   background: var(--c-bg);
   color: var(--c-text);
-  font-family: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  font-family: var(--font-body);
   font-size: 16px;
   line-height: 1.4;
   -webkit-font-smoothing: antialiased;
@@ -109,7 +188,7 @@ a {
 }
 .page-head h1 {
   font-size: 24px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
 }
 .row-between {
@@ -147,7 +226,7 @@ a {
   min-height: 48px;
   padding: 0 18px;
   border-radius: 14px;
-  font-weight: 650;
+  font-weight: 600;
   transition: transform 0.08s ease, opacity 0.15s ease;
   user-select: none;
 }
@@ -191,7 +270,7 @@ a {
   width: 100%;
   min-height: 72px;
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
   border-radius: 22px;
   box-shadow: 0 8px 24px color-mix(in srgb, var(--c-accent) 35%, transparent);
 }
@@ -238,11 +317,11 @@ a {
   background: var(--c-accent-soft);
   border-color: var(--c-accent);
   color: var(--c-accent);
-  font-weight: 650;
+  font-weight: 600;
 }
 .label {
   font-size: 13px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--c-hint);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -276,7 +355,7 @@ a {
 }
 .stage-title {
   font-size: 22px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .reel {
   height: 80px;
@@ -287,7 +366,7 @@ a {
 }
 .reel-name {
   font-size: 28px;
-  font-weight: 800;
+  font-weight: 700;
   animation: reel-in 0.07s ease-out;
 }
 @keyframes reel-in {
@@ -319,7 +398,7 @@ a {
   align-items: center;
   gap: 4px;
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 13px;
   line-height: 1.2;
   opacity: 0;
@@ -424,7 +503,7 @@ a {
 }
 .today-name {
   font-size: 34px;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -445,7 +524,7 @@ a {
   justify-content: center;
   gap: 2px;
   font-size: 11.5px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .q-ico {
   font-size: 20px;
@@ -477,7 +556,7 @@ a {
 .chip-x {
   background: var(--c-accent-soft);
   color: var(--c-accent);
-  font-weight: 650;
+  font-weight: 600;
   font-size: 14px;
   min-height: 36px;
   padding: 0 12px;
@@ -522,7 +601,7 @@ a {
 }
 .toast-undo {
   color: var(--c-accent);
-  font-weight: 800;
+  font-weight: 700;
   padding: 8px 10px;
   border-radius: 10px;
   white-space: nowrap;
@@ -587,7 +666,7 @@ a {
   min-height: 38px;
   border-radius: 10px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
   color: var(--c-hint);
 }
 .segment.active {
@@ -615,7 +694,7 @@ a {
   border-radius: 10px;
   background: var(--c-accent-soft);
   color: var(--c-accent);
-  font-weight: 650;
+  font-weight: 600;
   font-size: 14px;
 }
 .dish-emoji {
@@ -624,7 +703,7 @@ a {
 }
 .dish-name {
   font-size: 30px;
-  font-weight: 850;
+  font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.15;
 }
@@ -640,7 +719,7 @@ a {
   border-radius: 999px;
   padding: 6px 12px;
   font-size: 14px;
-  font-weight: 650;
+  font-weight: 600;
 }
 .ings {
   display: flex;
@@ -775,7 +854,7 @@ a {
   min-width: 0;
 }
 .row-title {
-  font-weight: 650;
+  font-weight: 600;
   font-size: 16px;
 }
 .icon-btn.danger {
@@ -840,7 +919,7 @@ a {
 }
 .sheet-head h2 {
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .sheet-actions {
   display: flex;
@@ -920,7 +999,7 @@ a {
 }
 .recipe-title {
   font-size: 26px;
-  font-weight: 850;
+  font-weight: 700;
   line-height: 1.15;
   letter-spacing: -0.02em;
 }
@@ -983,7 +1062,7 @@ a {
   min-width: 36px;
   text-align: center;
   font-size: 20px;
-  font-weight: 800;
+  font-weight: 700;
 }
 .check-row {
   cursor: pointer;
@@ -1016,7 +1095,7 @@ a {
   content: "✓";
   color: #fff;
   font-size: 15px;
-  font-weight: 900;
+  font-weight: 700;
 }
 .check-row.done .row-title,
 .check-row.done .amount {
@@ -1048,7 +1127,7 @@ a {
   border-radius: 50%;
   background: var(--c-accent-soft);
   color: var(--c-accent);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 14px;
   display: grid;
   place-items: center;
@@ -1100,7 +1179,7 @@ a {
   white-space: nowrap;
 }
 .cook-count {
-  font-weight: 800;
+  font-weight: 700;
   color: var(--c-accent);
 }
 .cook-progress {
@@ -1138,7 +1217,7 @@ a {
 }
 .cook-step-label {
   color: var(--c-hint);
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
@@ -1161,7 +1240,7 @@ a {
 }
 .cook-clock {
   font-size: 64px;
-  font-weight: 850;
+  font-weight: 700;
   font-variant-numeric: tabular-nums;
   text-align: center;
   line-height: 1;
@@ -1307,7 +1386,7 @@ select.input {
 .plan-card.done { opacity: 0.8; }
 .plan-top { display: flex; align-items: center; gap: 8px; }
 .plan-x { margin-left: auto; width: 36px; height: 36px; }
-.plan-name { font-size: 22px; font-weight: 800; line-height: 1.2; letter-spacing: -0.01em; }
+.plan-name { font-size: 22px; font-weight: 700; line-height: 1.2; letter-spacing: -0.01em; }
 .plan-empty { display: flex; align-items: center; gap: 12px; background: var(--c-surface); border: 1px dashed var(--c-border); border-radius: 18px; padding: 16px; color: var(--c-hint); }
 .plan-empty span { font-size: 28px; }
 .vote-row { display: flex; gap: 8px; margin-top: 4px; }
@@ -1317,8 +1396,8 @@ select.input {
 .vote-btn.on.down { background: color-mix(in srgb, var(--c-danger) 14%, var(--c-surface)); border-color: var(--c-danger); }
 .voters { display: flex; flex-direction: column; gap: 2px; }
 .ready-btn { min-height: 52px; font-size: 17px; margin-top: 4px; }
-.warn-line { background: color-mix(in srgb, #f5a524 20%, var(--c-surface)); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 650; }
-.want-line { background: var(--c-accent-soft); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 650; color: var(--c-accent); }
+.warn-line { background: color-mix(in srgb, #f5a524 20%, var(--c-surface)); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 600; }
+.want-line { background: var(--c-accent-soft); border-radius: 12px; padding: 6px 12px; font-size: 14px; font-weight: 600; color: var(--c-accent); }
 .want-btn { width: 100%; justify-content: center; min-height: 52px; font-weight: 700; }
 .wish-empty { padding-left: 4px; }
 .onboard { gap: 18px; }
@@ -1327,10 +1406,10 @@ select.input {
 .onboard-card:active { transform: scale(0.98); }
 .onboard-ico { font-size: 38px; }
 .onboard-form { padding: 18px; display: flex; flex-direction: column; gap: 10px; }
-.code-input { text-align: center; font-size: 28px; font-weight: 800; letter-spacing: 0.3em; text-transform: uppercase; }
+.code-input { text-align: center; font-size: 28px; font-weight: 700; letter-spacing: 0.3em; text-transform: uppercase; }
 .invite-card { padding: 16px 18px; display: flex; flex-direction: column; gap: 10px; }
 .code-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
-.code-box { font-size: 30px; font-weight: 850; letter-spacing: 0.25em; font-variant-numeric: tabular-nums; }
+.code-box { font-size: 30px; font-weight: 700; letter-spacing: 0.25em; font-variant-numeric: tabular-nums; }
 .invite-btn { flex: none; }
 .member-row { padding-bottom: 8px; }
 .member-tools { display: flex; align-items: center; gap: 8px; padding: 0 16px 6px; flex-wrap: wrap; }
@@ -1341,7 +1420,7 @@ select.input {
 .week-row { display: flex; align-items: center; gap: 12px; padding: 10px 8px 10px 16px; min-height: 64px; }
 .week-day { width: 74px; flex-shrink: 0; display: flex; flex-direction: column; }
 .month-nav { display: flex; align-items: center; gap: 2px; }
-.stat-big { font-size: 28px; font-weight: 850; color: var(--c-accent); padding-right: 14px; }
+.stat-big { font-size: 28px; font-weight: 700; color: var(--c-accent); padding-right: 14px; }
 .pad-in { padding: 14px 16px; }
 .bars { list-style: none; display: flex; flex-direction: column; gap: 10px; }
 .bars li { display: grid; grid-template-columns: minmax(70px, 38%) 1fr auto; align-items: center; gap: 10px; }
@@ -1358,4 +1437,46 @@ select.input {
     animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
+}
+
+/* ============ Umumiy primitivlar (components/ui.tsx bilan) ============ */
+h1, h2, h3 { font-family: var(--font-display); letter-spacing: -0.01em; }
+.btn { transition: transform var(--dur) ease, opacity var(--dur) ease, background var(--dur) ease; }
+.btn:active, .chip:active, .iconbtn:active, .vote-chip:active { transform: scale(0.97); }
+/* faqat BITTA asosiy CTA (anor) */
+.btn-cta { background: var(--cta); color: var(--cta-ink); box-shadow: none; }
+.btn-block { width: 100%; min-height: 54px; font-size: var(--fs-16); font-weight: 700; border-radius: var(--r-md); }
+.sticky-cta { position: fixed; left: 0; right: 0; bottom: calc(var(--nav-h) + env(safe-area-inset-bottom)); z-index: 24; padding: 10px 16px; background: linear-gradient(to top, var(--paper) 70%, transparent); }
+.sticky-cta .btn { max-width: 528px; margin: 0 auto; display: flex; }
+.iconbtn { width: 44px; height: 44px; border-radius: 50%; display: inline-grid; place-items: center; flex-shrink: 0; color: var(--hint); transition: transform var(--dur) ease, background var(--dur) ease; }
+.iconbtn:hover { background: var(--flat); }
+.iconbtn.on { color: var(--primary); }
+.iconbtn.danger { color: var(--danger); }
+.ico { width: 1.15em; height: 1.15em; flex-shrink: 0; stroke-width: 2; vertical-align: -0.2em; }
+
+/* taom "rasmi": kategoriya rangidagi doira ichida emoji */
+.cat-circle { width: var(--s, 56px); height: var(--s, 56px); border-radius: 50%; background: var(--cat-bg); display: inline-grid; place-items: center; flex-shrink: 0; font-size: calc(var(--s, 56px) * 0.52); line-height: 1; }
+
+/* meta qator: vaqt · kishi · narx (oddiy/hint rangda, aksentda EMAS) */
+.meta { display: inline-flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; color: var(--hint); font-size: var(--fs-14); }
+.meta > span { display: inline-flex; align-items: center; gap: 5px; }
+.meta .ico { width: 16px; height: 16px; }
+
+/* ovoz bergan odamlar avatarlari */
+.avatar { --s: 24px; width: var(--s); height: var(--s); border-radius: 50%; background: var(--cat-bg); color: var(--cat-ink); display: inline-grid; place-items: center; font-size: 11px; font-weight: 700; border: 2px solid var(--surface); flex-shrink: 0; }
+.avatar-stack { display: inline-flex; }
+.avatar-stack .avatar + .avatar { margin-left: -8px; }
+
+/* ilovadagi YAGONA naqsh: atlas/ikat chiziq */
+.ikat { display: block; width: 100%; height: 14px; color: var(--primary); opacity: 0.9; }
+
+/* ajratgichli tekis ro'yxat (kartasiz) */
+.flat-list { list-style: none; border-top: 1px solid var(--line); }
+.flat-list > li { border-bottom: 1px solid var(--line); }
+.flat-row { display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 10px 2px; width: 100%; text-align: left; }
+.flat-row .grow { flex: 1; min-width: 0; }
+.flat-row .title { font-weight: 600; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn:active, .chip:active, .iconbtn:active, .vote-chip:active { transform: none; }
 }
